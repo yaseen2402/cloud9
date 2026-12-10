@@ -2393,14 +2393,19 @@
                 shakeY = (Math.random() - 0.5) * amp;
               }
 
-              const desiredCamX = state.runnerX * 0.35 + 2.85 + shakeX;
+              const isPortrait = camera.aspect < 0.85;
+              const followFactor = isPortrait ? 0.58 : 0.42;
+              const camOffsetX = isPortrait ? 1.15 : 1.85;
+              const lookOffsetX = isPortrait ? -0.65 : -0.35;
+
+              const desiredCamX = state.runnerX * followFactor + camOffsetX + shakeX;
               const desiredCamY = Math.max(4.8, state.runnerY * 0.3 + 5.7) + shakeY;
-              const desiredCamZ = state.runnerZ + 11.4;
+              const desiredCamZ = state.runnerZ + (isPortrait ? 12.4 : 11.4);
 
               camera.position.x += (desiredCamX - camera.position.x) * Math.min(1, dt * 8);
               camera.position.y += (desiredCamY - camera.position.y) * Math.min(1, dt * 8);
               camera.position.z = desiredCamZ;
-              camera.lookAt(state.runnerX * 0.28, 1.5, state.runnerZ - 14.5);
+              camera.lookAt(state.runnerX * followFactor + lookOffsetX, 1.5, state.runnerZ - 14.5);
 
               if (Math.abs(camera.fov - state.fovTarget) > 0.05) {
                 camera.fov += (state.fovTarget - camera.fov) * Math.min(1, dt * 7);
