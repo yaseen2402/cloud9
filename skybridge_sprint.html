@@ -405,27 +405,9 @@
       const API_TIMEOUT_MS = 3000;
       const STORAGE_KEY = 'c9_skybridge_sprint_lb_v3';
       const DEFAULT_LEADERBOARDS = {
-        cloud9: [
-          { tag: 'STRT', score: 42800, gates: 20 },
-          { tag: 'JACK', score: 36400, gates: 18 },
-          { tag: 'MNG0', score: 29150, gates: 15 },
-          { tag: 'C9W1', score: 21500, gates: 12 },
-          { tag: 'BSTN', score: 15800, gates: 9 }
-        ],
-        valorant: [
-          { tag: 'OXY9', score: 41200, gates: 20 },
-          { tag: 'XEPP', score: 34900, gates: 17 },
-          { tag: 'JAZY', score: 28400, gates: 14 },
-          { tag: 'VCT1', score: 20900, gates: 11 },
-          { tag: 'SPIK', score: 14600, gates: 8 }
-        ],
-        league: [
-          { tag: 'BLBR', score: 43100, gates: 20 },
-          { tag: 'ZVEN', score: 35800, gates: 18 },
-          { tag: 'VLCN', score: 29600, gates: 15 },
-          { tag: 'SNKY', score: 22300, gates: 12 },
-          { tag: 'LCS9', score: 16200, gates: 9 }
-        ]
+        cloud9: [],
+        valorant: [],
+        league: []
       };
 
       function cloneDefaultLeaderboards() {
@@ -445,7 +427,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
               ['cloud9', 'valorant', 'league'].forEach(cat => {
-                if (Array.isArray(parsed[cat]) && parsed[cat].length > 0) {
+                if (Array.isArray(parsed[cat])) {
                   memoryLeaderboards[cat] = parsed[cat];
                 }
               });
@@ -540,9 +522,7 @@
               gates: Math.max(0, Math.min(20, Math.round(Number(e.gates) || 0)))
             }))
             .slice(0, 5);
-          if (sanitized.length > 0) {
-            saveLeaderboard(cat, sanitized);
-          }
+          saveLeaderboard(cat, sanitized);
           return sanitized;
         } catch (err) {
           return null;
@@ -881,6 +861,10 @@
             ? entriesOverride
             : loadLeaderboard(category || state.category);
           container.innerHTML = '';
+          if (entries.length === 0) {
+            container.innerHTML = '<div class="rounded-xl bg-white/5 px-3 py-3 text-center text-xs font-semibold text-slate-400">No scores yet — be the first!</div>';
+            return;
+          }
           entries.forEach((item, idx) => {
             const isHighlighted = highlightTag && item.tag === highlightTag;
             const row = document.createElement('div');
@@ -907,7 +891,7 @@
           const cat = category || state.category;
           renderLeaderboardList(container, cat, highlightTag);
           fetchRemoteLeaderboard(cat).then(remoteEntries => {
-            if (remoteEntries && remoteEntries.length > 0 && state.category === cat) {
+            if (Array.isArray(remoteEntries) && state.category === cat) {
               renderLeaderboardList(container, cat, highlightTag, remoteEntries);
             }
           });
