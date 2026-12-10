@@ -312,7 +312,7 @@
         league:   { label: 'League' }
       };
 
-      const QUESTION_BANKS = {
+      let QUESTION_BANKS = {
         cloud9: [
           // --- TIER 1: CLOUD9 BASICS (7) ---
           { id: 'c9_01', tier: 1, prompt: 'What is Cloud9’s signature primary brand color?', options: ['SKY BLUE', 'CRIMSON'], answerIndex: 0 },
@@ -399,8 +399,10 @@
       };
 
       /* =======================================================================
-         2. SAFE PER-CATEGORY STORAGE & DEFAULT BOOTH LEADERBOARDS
+         2. SAFE PER-CATEGORY STORAGE, REMOTE API & DEFAULT BOOTH LEADERBOARDS
          ======================================================================= */
+      const LEADERBOARD_API_URL = '/api/leaderboard';
+      const API_TIMEOUT_MS = 3000;
       const STORAGE_KEY = 'c9_skybridge_sprint_lb_v3';
       const DEFAULT_LEADERBOARDS = {
         cloud9: [
@@ -455,9 +457,96 @@
         return memoryLeaderboards;
       }
 
+      async function fetchWithTimeout(url, options = {}, timeoutMs = API_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function isValidQuestionBankData(data) {
+        if (!data || typeof data !== 'object') return false;
+        const requiredCategories = ['cloud9', 'valorant', 'league'];
+        return requiredCategories.every(cat => {
+          const list = data[cat];
+          if (!Array.isArray(list) || list.length === 0) return false;
+          return list.every(q =>
+            q &&
+            typeof q === 'object' &&
+            typeof q.id === 'string' &&
+            typeof q.tier === 'number' &&
+            typeof q.prompt === 'string' &&
+            Array.isArray(q.options) &&
+            q.options.length >= 2 &&
+            q.options.every(opt => typeof opt === 'string') &&
+            typeof q.answerIndex === 'number' &&
+            q.answerIndex >= 0 &&
+            q.answerIndex < q.options.length
+          );
+        });
+      }
+
+      async function loadQuestionBanks() {
+        try {
+          const res = await fetchWithTimeout('./questions.json', { cache: 'no-store' });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (!isValidQuestionBankData(data)) return false;
+          QUESTION_BANKS = data;
+          if (
+            typeof state !== 'undefined' &&
+            state.mode === 'attract' &&
+            typeof worldHooks !== 'undefined' &&
+            typeof worldHooks.rebuildWorld === 'function' &&
+            typeof worldHooks.buildGatesForQuestions === 'function'
+          ) {
+            state.questions = pick20Questions(state.category);
+            state.qIndex = 0;
+            state.runnerZ = 0;
+            state.collapseZ = 13.5;
+            worldHooks.rebuildWorld();
+            worldHooks.buildGatesForQuestions(state.questions);
+          }
+          return true;
+        } catch (err) {
+          // Offline or file:// fallback to inline QUESTION_BANKS
+          return false;
+        }
+      }
+
       function loadLeaderboard(category) {
         const all = loadAllLeaderboards();
         return (all[category] || all.cloud9).slice();
+      }
+
+      async function fetchRemoteLeaderboard(category) {
+        const cat = ['cloud9', 'valorant', 'league'].includes(category) ? category : 'cloud9';
+        try {
+          const res = await fetchWithTimeout(
+            `${LEADERBOARD_API_URL}?category=${encodeURIComponent(cat)}`,
+            { cache: 'no-store' }
+          );
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.entries)) return null;
+          const sanitized = data.entries
+            .filter(e => e && typeof e.tag === 'string' && typeof e.score === 'number')
+            .map(e => ({
+              tag: String(e.tag).toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 4) || 'C9_W',
+              score: Math.max(0, Math.min(250000, Math.round(e.score))),
+              gates: Math.max(0, Math.min(20, Math.round(Number(e.gates) || 0)))
+            }))
+            .slice(0, 5);
+          if (sanitized.length > 0) {
+            saveLeaderboard(cat, sanitized);
+          }
+          return sanitized;
+        } catch (err) {
+          return null;
+        }
       }
 
       function saveLeaderboard(category, entries) {
@@ -474,12 +563,39 @@
         return sorted;
       }
 
-      function resetLeaderboardData() {
+      async function postRemoteLeaderboard(category, entry) {
+        const cat = ['cloud9', 'valorant', 'league'].includes(category) ? category : 'cloud9';
+        try {
+          const res = await fetchWithTimeout(LEADERBOARD_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              category: cat,
+              tag: entry.tag,
+              score: entry.score,
+              gates: entry.gates
+            })
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.entries)) return null;
+          return saveLeaderboard(cat, data.entries);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function resetLeaderboardData() {
         memoryLeaderboards = cloneDefaultLeaderboards();
         try {
           window.localStorage.removeItem(STORAGE_KEY);
         } catch (err) {
           // Ignore storage restrictions
+        }
+        try {
+          await fetchWithTimeout(LEADERBOARD_API_URL, { method: 'DELETE' });
+        } catch (err) {
+          // Offline fallback: local cache already cleared
         }
         return memoryLeaderboards;
       }
@@ -743,7 +859,7 @@
           });
           const label = (CATEGORY_META[state.category] && CATEGORY_META[state.category].label) || 'Cloud9';
           attractLeaderboardTitle.textContent = `${label} Leaderboard`;
-          renderLeaderboardList(attractLeaderboard, state.category);
+          renderLeaderboardWithSync(attractLeaderboard, state.category);
         }
 
         function selectCategory(cat) {
@@ -760,8 +876,10 @@
           }
         }
 
-        function renderLeaderboardList(container, category, highlightTag) {
-          const entries = loadLeaderboard(category || state.category);
+        function renderLeaderboardList(container, category, highlightTag, entriesOverride) {
+          const entries = Array.isArray(entriesOverride)
+            ? entriesOverride
+            : loadLeaderboard(category || state.category);
           container.innerHTML = '';
           entries.forEach((item, idx) => {
             const isHighlighted = highlightTag && item.tag === highlightTag;
@@ -782,6 +900,16 @@
               </div>
             `;
             container.appendChild(row);
+          });
+        }
+
+        function renderLeaderboardWithSync(container, category, highlightTag) {
+          const cat = category || state.category;
+          renderLeaderboardList(container, cat, highlightTag);
+          fetchRemoteLeaderboard(cat).then(remoteEntries => {
+            if (remoteEntries && remoteEntries.length > 0 && state.category === cat) {
+              renderLeaderboardList(container, cat, highlightTag, remoteEntries);
+            }
           });
         }
 
@@ -935,7 +1063,7 @@
           saveTagBtn.disabled = false;
           saveTagBtn.textContent = 'SAVE';
           tagInput.value = '';
-          renderLeaderboardList(endLeaderboard, state.category);
+          renderLeaderboardWithSync(endLeaderboard, state.category);
 
           state.autoReturnTimer = 25;
           clearAutoReturn();
@@ -1064,17 +1192,28 @@
         playAgainBtn.addEventListener('click', startNewRun);
         backAttractBtn.addEventListener('click', enterAttractMode);
 
-        saveTagBtn.addEventListener('click', () => {
+        saveTagBtn.addEventListener('click', async () => {
           if (state.savedThisRun) return;
           const cleanTag = (tagInput.value || 'C9FAN').toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 4) || 'C9_W';
+          const targetCategory = state.category;
+          const entry = {
+            tag: cleanTag,
+            score: state.score,
+            gates: Math.min(TOTAL_Q, state.qIndex)
+          };
           tagInput.value = cleanTag;
-          const list = loadLeaderboard(state.category);
-          list.push({ tag: cleanTag, score: state.score, gates: Math.min(TOTAL_Q, state.qIndex) });
-          saveLeaderboard(state.category, list);
+          const list = loadLeaderboard(targetCategory);
+          list.push(entry);
+          saveLeaderboard(targetCategory, list);
           state.savedThisRun = true;
           saveTagBtn.disabled = true;
           saveTagBtn.textContent = 'SAVED';
-          renderLeaderboardList(endLeaderboard, state.category, cleanTag);
+          renderLeaderboardList(endLeaderboard, targetCategory, cleanTag);
+
+          const remoteEntries = await postRemoteLeaderboard(targetCategory, entry);
+          if (remoteEntries && state.mode === 'ended' && state.category === targetCategory) {
+            renderLeaderboardList(endLeaderboard, targetCategory, cleanTag, remoteEntries);
+          }
         });
 
         // --- Direct Touch & Mouse Steering on Open Viewport ---
@@ -1220,15 +1359,16 @@
           staffStatusMsg.textContent = sfx.muted ? 'Audio muted.' : 'Audio enabled.';
         });
 
-        resetLeaderboardBtn.addEventListener('click', () => {
-          resetLeaderboardData();
+        resetLeaderboardBtn.addEventListener('click', async () => {
+          await resetLeaderboardData();
           renderLeaderboardList(attractLeaderboard, state.category);
           renderLeaderboardList(endLeaderboard, state.category);
           staffStatusMsg.textContent = 'All category leaderboards reset.';
         });
 
-        // Initial UI hydrate
+        // Initial UI hydrate & external question bank load
         updateCategoryUI();
+        loadQuestionBanks();
 
         /* =====================================================================
            6. THREE.JS 2.5D/3D BACK-RIGHT VOXEL WORLD

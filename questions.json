@@ -1,0 +1,608 @@
+{
+  "cloud9": [
+    {
+      "id": "c9_01",
+      "tier": 1,
+      "prompt": "What is Cloud9’s signature primary brand color?",
+      "options": [
+        "SKY BLUE",
+        "CRIMSON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_02",
+      "tier": 1,
+      "prompt": "Who co-founded Cloud9 and serves as CEO?",
+      "options": [
+        "JACK ETIENNE",
+        "REGGIE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_03",
+      "tier": 1,
+      "prompt": "What is the name of Cloud9’s flagship fan community?",
+      "options": [
+        "STRATUS",
+        "NIMBUS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_04",
+      "tier": 1,
+      "prompt": "What does \"to C9\" mean in esports slang?",
+      "options": [
+        "FORGET OBJ",
+        "ACE CLUTCH"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_05",
+      "tier": 1,
+      "prompt": "Which region is Cloud9 headquartered in?",
+      "options": [
+        "NORTH AMERICA",
+        "EUROPE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_06",
+      "tier": 1,
+      "prompt": "Cloud9’s iconic logo is made of three interlocking...",
+      "options": [
+        "NINES",
+        "STARS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_07",
+      "tier": 1,
+      "prompt": "Which match-day chant belongs to Cloud9 fans?",
+      "options": [
+        "#C9WIN",
+        "#G2ARMY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_08",
+      "tier": 2,
+      "prompt": "Where did Cloud9 win their historic 2018 CS:GO Major?",
+      "options": [
+        "BOSTON",
+        "LONDON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_09",
+      "tier": 2,
+      "prompt": "Which neutral camp became C9 Blaber’s famous meme?",
+      "options": [
+        "SCUTTLE",
+        "RED BUFF"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_10",
+      "tier": 2,
+      "prompt": "Which C9 legend is known as the Smash Melee \"GOAT\"?",
+      "options": [
+        "MANG0",
+        "HUNGRYBOX"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_11",
+      "tier": 2,
+      "prompt": "Cloud9 White dominated which VALORANT circuit?",
+      "options": [
+        "GAME CHANGERS",
+        "CHALLENGERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_12",
+      "tier": 2,
+      "prompt": "How far did Cloud9 reach at 2018 LoL Worlds?",
+      "options": [
+        "SEMIFINALS",
+        "GROUPS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_13",
+      "tier": 2,
+      "prompt": "In 2015, C9 won the NA Gauntlet via back-to-back...",
+      "options": [
+        "REVERSE SWEEP",
+        "3-0 SWEEPS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_14",
+      "tier": 2,
+      "prompt": "In 2018, Cloud9 also won the World Championship in...",
+      "options": [
+        "ROCKET LEAGUE",
+        "DOTA 2"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_15",
+      "tier": 3,
+      "prompt": "Cloud9 was officially founded in which year?",
+      "options": [
+        "2013",
+        "2019"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_16",
+      "tier": 3,
+      "prompt": "Which C9 roster went 25-3 in their debut LCS split?",
+      "options": [
+        "SUMMER 2013",
+        "SPRING 2021"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_17",
+      "tier": 3,
+      "prompt": "Who was named MVP of Cloud9’s Boston 2018 Major win?",
+      "options": [
+        "TARIK",
+        "S1MPLE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_18",
+      "tier": 3,
+      "prompt": "Cloud9’s headquarters is located in which US state?",
+      "options": [
+        "CALIFORNIA",
+        "TEXAS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_19",
+      "tier": 3,
+      "prompt": "Which Cloud9 squad captured 6 straight NA GC titles?",
+      "options": [
+        "C9 WHITE",
+        "C9 ACADEMY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_20",
+      "tier": 3,
+      "prompt": "Cloud9 was the FIRST North American team to win a...",
+      "options": [
+        "CS:GO MAJOR",
+        "LOL WORLDS"
+      ],
+      "answerIndex": 0
+    }
+  ],
+  "valorant": [
+    {
+      "id": "val_01",
+      "tier": 1,
+      "prompt": "How many players are on a standard VALORANT team?",
+      "options": [
+        "5 PLAYERS",
+        "6 PLAYERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_02",
+      "tier": 1,
+      "prompt": "In VALORANT, which side plants the Spike?",
+      "options": [
+        "ATTACK",
+        "DEFENSE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_03",
+      "tier": 1,
+      "prompt": "How many rounds win a standard VALORANT map (no OT)?",
+      "options": [
+        "13 ROUNDS",
+        "16 ROUNDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_04",
+      "tier": 1,
+      "prompt": "Which VALORANT Agent is a Duelist?",
+      "options": [
+        "JETT",
+        "OMEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_05",
+      "tier": 1,
+      "prompt": "Which VALORANT weapon costs MORE credits?",
+      "options": [
+        "OPERATOR",
+        "VANDAL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_06",
+      "tier": 1,
+      "prompt": "How long does the Spike take to detonate after plant?",
+      "options": [
+        "45 SECS",
+        "90 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_07",
+      "tier": 1,
+      "prompt": "Which rifle deals a 1-tap headshot at ANY range?",
+      "options": [
+        "VANDAL",
+        "PHANTOM"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_08",
+      "tier": 2,
+      "prompt": "Which VALORANT Agent can revive a fallen teammate?",
+      "options": [
+        "SAGE",
+        "SOVA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_09",
+      "tier": 2,
+      "prompt": "Which map features three Spike sites (A, B, and C)?",
+      "options": [
+        "HAVEN",
+        "ASCENT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_10",
+      "tier": 2,
+      "prompt": "Which Agent role specializes in smokes and vision?",
+      "options": [
+        "CONTROLLER",
+        "SENTINEL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_11",
+      "tier": 2,
+      "prompt": "How many seconds does a full Spike defuse take?",
+      "options": [
+        "7 SECS",
+        "14 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_12",
+      "tier": 2,
+      "prompt": "Which sidearm is free to every player at round start?",
+      "options": [
+        "CLASSIC",
+        "SHERIFF"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_13",
+      "tier": 2,
+      "prompt": "Which VALORANT Agent deploys an Alarmbot and Turret?",
+      "options": [
+        "KILLJOY",
+        "PHOENIX"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_14",
+      "tier": 2,
+      "prompt": "Which map features one-way teleporters between lanes?",
+      "options": [
+        "BIND",
+        "SPLIT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_15",
+      "tier": 3,
+      "prompt": "GRID Stat: Which Controller did C9 lock MORE often?",
+      "options": [
+        "OMEN",
+        "HARBOR"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_16",
+      "tier": 3,
+      "prompt": "GRID Stat: Which Initiator saw a HIGHER VCT pick rate?",
+      "options": [
+        "SOVA",
+        "ISO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_17",
+      "tier": 3,
+      "prompt": "GRID Stat: Which Sentinel anchored MORE C9 sites?",
+      "options": [
+        "KILLJOY",
+        "DEADLOCK"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_18",
+      "tier": 3,
+      "prompt": "GRID Stat: Which sidearm nets MORE pro eco-round kills?",
+      "options": [
+        "SHERIFF",
+        "SHORTY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_19",
+      "tier": 3,
+      "prompt": "GRID Stat: Did Cloud9’s top map win rate finish OVER 60%?",
+      "options": [
+        "OVER 60%",
+        "UNDER 40%"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_20",
+      "tier": 3,
+      "prompt": "GRID Stat: Winning Pistol Round shifts map win odds...",
+      "options": [
+        "HIGHER",
+        "LOWER"
+      ],
+      "answerIndex": 0
+    }
+  ],
+  "league": [
+    {
+      "id": "lol_01",
+      "tier": 1,
+      "prompt": "Which League Champion was released FIRST?",
+      "options": [
+        "AHRI",
+        "VIEGO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_02",
+      "tier": 1,
+      "prompt": "Which objective spawns in the top-side river pit?",
+      "options": [
+        "BARON",
+        "DRAGON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_03",
+      "tier": 1,
+      "prompt": "Which League Champion arrived EARLIER?",
+      "options": [
+        "JINX",
+        "AURORA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_04",
+      "tier": 1,
+      "prompt": "Which role usually starts the match with Smite?",
+      "options": [
+        "JUNGLE",
+        "SUPPORT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_05",
+      "tier": 1,
+      "prompt": "Which League Champion came out FIRST?",
+      "options": [
+        "LUX",
+        "YONE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_06",
+      "tier": 1,
+      "prompt": "How many lanes are on Summoner’s Rift?",
+      "options": [
+        "3 LANES",
+        "5 LANES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_07",
+      "tier": 1,
+      "prompt": "Destroying which structure wins a League match?",
+      "options": [
+        "NEXUS",
+        "BARON PIT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_08",
+      "tier": 2,
+      "prompt": "Which jungle buff grants bonus Mana regeneration?",
+      "options": [
+        "BLUE BUFF",
+        "RED BUFF"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_09",
+      "tier": 2,
+      "prompt": "How many elemental Drakes unlock Dragon Soul?",
+      "options": [
+        "4 DRAKES",
+        "2 DRAKES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_10",
+      "tier": 2,
+      "prompt": "Which role normally pairs with the ADC in Bot Lane?",
+      "options": [
+        "SUPPORT",
+        "MID LANE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_11",
+      "tier": 2,
+      "prompt": "Which Summoner Spell lets you blink instantly over walls?",
+      "options": [
+        "FLASH",
+        "GHOST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_12",
+      "tier": 2,
+      "prompt": "Which river monster spawns BEFORE Baron Nashor?",
+      "options": [
+        "RIFT HERALD",
+        "ELDER DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_13",
+      "tier": 2,
+      "prompt": "Which Champion wields a giant anchor as their weapon?",
+      "options": [
+        "NAUTILUS",
+        "EZREAL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_14",
+      "tier": 2,
+      "prompt": "What is the max Champion level in a standard game?",
+      "options": [
+        "LEVEL 18",
+        "LEVEL 25"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_15",
+      "tier": 3,
+      "prompt": "GRID Stat: Which role averages MORE assists per game?",
+      "options": [
+        "SUPPORT",
+        "TOP LANE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_16",
+      "tier": 3,
+      "prompt": "GRID Stat: Which Jungle pick fits C9’s early tempo style?",
+      "options": [
+        "LEE SIN",
+        "YUUMI"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_17",
+      "tier": 3,
+      "prompt": "GRID Stat: Which objective correlates stronger with C9 wins?",
+      "options": [
+        "FIRST BARON",
+        "FIRST CRAB"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_18",
+      "tier": 3,
+      "prompt": "GRID Stat: In Fearless Draft, picked champs lock for...",
+      "options": [
+        "THE SERIES",
+        "ONE MINUTE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_19",
+      "tier": 3,
+      "prompt": "GRID Stat: Which lane typically posts the highest CS/min?",
+      "options": [
+        "BOT / MID",
+        "SUPPORT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_20",
+      "tier": 3,
+      "prompt": "GRID Stat: Securing First Tower shifts pro win odds...",
+      "options": [
+        "HIGHER",
+        "LOWER"
+      ],
+      "answerIndex": 0
+    }
+  ]
+}

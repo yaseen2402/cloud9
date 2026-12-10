@@ -1,0 +1,13 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies & build/deploy artifacts
+node_modules/
+.vercel/
+
+# IDE & OS files
+.idea/
+.DS_Store
+Thumbs.db
