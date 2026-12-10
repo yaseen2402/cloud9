@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Skybridge Sprint — Cloud9 Booth 2-Lane Voxel Runner</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 UMD (reliable in sandboxed previews) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+
+    .font-display {
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+    }
+
+    /* Full-bleed 3D canvas strictly non-blocking beneath UI */
+    #voxelCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Full-screen touch/click steering layer active ONLY during play */
+    #touchStage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    /* Red edge flash on losing a heart */
+    #damageFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 160ms ease-out;
+      box-shadow: inset 0 0 95px 28px rgba(244, 63, 94, 0.72);
+    }
+
+    /* Floating 3D-projected callouts */
+    #popupLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .projected-popup {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.88), 0 0 3px rgba(15, 23, 42, 0.95);
+      animation: floatUpFade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0%   { opacity: 0; transform: translate(-50%, -15%) scale(0.82); }
+      18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
+    }
+
+    /* Strictly hide inactive overlays so nothing blocks clicks */
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Arcade button tactile polish */
+    .arcade-btn {
+      transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+    }
+    .arcade-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .arcade-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-bleed 3D Voxel Canvas -->
+  <canvas id="voxelCanvas"></canvas>
+
+  <!-- Direct Touch/Mouse Steering Stage (active only while playing) -->
+  <div id="touchStage" class="is-hidden" aria-label="Tap or swipe left/right to switch lanes"></div>
+
+  <!-- Damage Vignette -->
+  <div id="damageFlash"></div>
+
+  <!-- 3D-Projected Floating Callouts -->
+  <div id="popupLayer"></div>
+
+  <!-- Invisible Top-Left Staff Hold Area (Hold 2.5s or press Ctrl+Shift+R) -->
+  <div
+    id="boothBadge"
+    title="Hold 2.5s or press Ctrl+Shift+R for Staff Controls"
+    class="fixed top-0 left-0 z-30 w-12 h-12"
+  ></div>
+
+  <!-- =========================================================================
+       MINIMAL QUESTION-ONLY TOP HUD (Active Play)
+       ========================================================================= -->
+  <div id="playHud" class="is-hidden fixed top-3 inset-x-0 z-25 pointer-events-none flex flex-col items-center px-3">
+    <!-- Single Compact Question Bar + Flush 3px Gate-Distance Bar -->
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-950/82 backdrop-blur-md border border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 sm:px-6 sm:py-3.5 text-center">
+        <p id="questionPrompt" class="font-display text-base sm:text-xl md:text-2xl font-bold tracking-tight text-white leading-snug">
+          Loading question...
+        </p>
+      </div>
+      <!-- Flush 3px Gate Proximity Meter -->
+      <div class="w-full h-[3px] bg-white/10">
+        <div id="gateProgressFill" class="h-full bg-gradient-to-r from-[#00AEEF] via-sky-300 to-amber-300 transition-[width] duration-75" style="width: 0%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ATTRACT / START OVERLAY
+       ========================================================================= -->
+  <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-950/88 border border-white/15 p-5 sm:p-6 shadow-2xl text-white backdrop-blur-xl">
+      <h1 class="font-display text-center text-3xl sm:text-4xl font-extrabold tracking-tight leading-none text-white">
+        SKYBRIDGE <span class="text-[#00AEEF]">SPRINT</span>
+      </h1>
+
+      <!-- Dedicated Category Selector (Defaults to Cloud9) -->
+      <div id="categoryTabs" class="mt-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/5 border border-white/10 p-1">
+        <button
+          type="button"
+          data-category="cloud9"
+          class="category-tab rounded-xl py-2 font-display text-xs font-extrabold tracking-wider transition-all cursor-pointer bg-[#00AEEF] text-slate-950 shadow-sm"
+        >
+          CLOUD9
+        </button>
+        <button
+          type="button"
+          data-category="valorant"
+          class="category-tab rounded-xl py-2 font-display text-xs font-extrabold tracking-wider transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-white/5"
+        >
+          VALORANT
+        </button>
+        <button
+          type="button"
+          data-category="league"
+          class="category-tab rounded-xl py-2 font-display text-xs font-extrabold tracking-wider transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-white/5"
+        >
+          LEAGUE
+        </button>
+      </div>
+
+      <!-- Booth Top 5 Leaderboard (Per Category) -->
+      <div class="mt-3.5 rounded-2xl bg-white/5 border border-white/10 p-3">
+        <div id="attractLeaderboardTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Cloud9 Leaderboard</div>
+        <div id="attractLeaderboard" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- Primary Start CTA -->
+      <button
+        id="startBtn"
+        type="button"
+        class="arcade-btn mt-4 w-full rounded-2xl bg-gradient-to-r from-[#00AEEF] to-[#0284C7] py-3.5 px-6 font-display text-lg font-extrabold tracking-wider text-white shadow-[0_6px_0_#0369A1,0_14px_28px_rgba(0,174,239,0.4)] cursor-pointer"
+      >
+        START SPRINT
+      </button>
+
+      <p class="mt-3 text-center text-[11px] font-medium text-slate-400">
+        ← → / Swipe to steer &bull; Hold Space to boost
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       END / VICTORY / WIPEOUT OVERLAY
+       ========================================================================= -->
+  <div id="endOverlay" class="is-hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-950/92 border border-white/15 p-5 sm:p-6 shadow-2xl text-white backdrop-blur-xl">
+      <h2 id="endTitle" class="font-display text-center text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        TROPHY CLAIMED!
+      </h2>
+
+      <!-- Run Summary Stats -->
+      <div class="mt-4 grid grid-cols-2 gap-2.5 text-center">
+        <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Score</div>
+          <div id="endScore" class="font-display text-xl font-extrabold text-[#38BDF8] tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Gates</div>
+          <div id="endCorrect" class="font-display text-xl font-extrabold text-white tabular-nums mt-0.5">0/20</div>
+        </div>
+      </div>
+
+      <!-- 4-Character Arcade Tag Entry -->
+      <div class="mt-3.5 flex gap-2">
+        <input
+          id="tagInput"
+          type="text"
+          maxlength="4"
+          placeholder="TAG"
+          autocomplete="off"
+          class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 font-display text-lg font-extrabold uppercase tracking-[0.22em] text-center text-white focus:outline-none focus:border-[#00AEEF]"
+        />
+        <button
+          id="saveTagBtn"
+          type="button"
+          class="arcade-btn shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 font-display text-sm font-extrabold uppercase tracking-wider text-slate-950 cursor-pointer"
+        >
+          SAVE
+        </button>
+      </div>
+
+      <!-- Live Leaderboard Preview -->
+      <div class="mt-3.5 rounded-2xl bg-white/5 border border-white/10 p-3">
+        <div id="endLeaderboard" class="space-y-1 text-xs"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-4 flex gap-2.5">
+        <button
+          id="playAgainBtn"
+          type="button"
+          class="arcade-btn flex-1 rounded-2xl bg-gradient-to-r from-[#00AEEF] to-[#0284C7] py-3 px-4 font-display text-base font-extrabold tracking-wider text-white shadow-[0_5px_0_#0369A1] cursor-pointer"
+        >
+          RUN AGAIN
+        </button>
+        <button
+          id="backAttractBtn"
+          type="button"
+          class="arcade-btn rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 py-3 px-4 font-display text-sm font-bold tracking-wider text-slate-200 cursor-pointer"
+        >
+          MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       HIDDEN BOOTH STAFF MODAL (Hold Top-Left Corner 2.5s or Ctrl+Shift+R)
+       ========================================================================= -->
+  <div id="staffModal" class="is-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/15 p-5 shadow-2xl text-white">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-lg font-extrabold tracking-wider text-[#38BDF8]">BOOTH STAFF CONTROLS</h3>
+        <button id="closeStaffBtn" type="button" class="rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-xs font-bold text-slate-200 cursor-pointer">ESC</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4">
+        Kiosk utilities for Cloud9 event staff. Works 100% offline.
+      </p>
+      <div class="space-y-2.5">
+        <button id="toggleFullscreenBtn" type="button" class="arcade-btn w-full rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 py-2.5 px-4 text-sm font-bold text-white cursor-pointer">
+          Toggle Kiosk Fullscreen
+        </button>
+        <button id="toggleSoundStaffBtn" type="button" class="arcade-btn w-full rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 py-2.5 px-4 text-sm font-bold text-white cursor-pointer">
+          Sound: ON
+        </button>
+        <button id="resetLeaderboardBtn" type="button" class="arcade-btn w-full rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 py-2.5 px-4 text-sm font-bold text-rose-200 cursor-pointer">
+          Reset Daily Leaderboard
+        </button>
+      </div>
+      <div id="staffStatusMsg" class="mt-3 text-center text-xs font-semibold text-emerald-400 min-h-[1rem]"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. PRE-GENERATED 2-CHOICE QUESTION POOLS (20 PER CATEGORY / 60 TOTAL)
+            Each category ramps from Tier 1 (7) -> Tier 2 (7) -> Tier 3 (6)
+         ======================================================================= */
+      const CATEGORY_META = {
+        cloud9:   { label: 'Cloud9' },
+        valorant: { label: 'VALORANT' },
+        league:   { label: 'League' }
+      };
+
+      const QUESTION_BANKS = {
+        cloud9: [
+          // --- TIER 1: CLOUD9 BASICS (7) ---
+          { id: 'c9_01', tier: 1, prompt: 'What is Cloud9’s signature primary brand color?', options: ['SKY BLUE', 'CRIMSON'], answerIndex: 0 },
+          { id: 'c9_02', tier: 1, prompt: 'Who co-founded Cloud9 and serves as CEO?', options: ['JACK ETIENNE', 'REGGIE'], answerIndex: 0 },
+          { id: 'c9_03', tier: 1, prompt: 'What is the name of Cloud9’s flagship fan community?', options: ['STRATUS', 'NIMBUS'], answerIndex: 0 },
+          { id: 'c9_04', tier: 1, prompt: 'What does "to C9" mean in esports slang?', options: ['FORGET OBJ', 'ACE CLUTCH'], answerIndex: 0 },
+          { id: 'c9_05', tier: 1, prompt: 'Which region is Cloud9 headquartered in?', options: ['NORTH AMERICA', 'EUROPE'], answerIndex: 0 },
+          { id: 'c9_06', tier: 1, prompt: 'Cloud9’s iconic logo is made of three interlocking...', options: ['NINES', 'STARS'], answerIndex: 0 },
+          { id: 'c9_07', tier: 1, prompt: 'Which match-day chant belongs to Cloud9 fans?', options: ['#C9WIN', '#G2ARMY'], answerIndex: 0 },
+
+          // --- TIER 2: CLOUD9 HALL OF FAME (7) ---
+          { id: 'c9_08', tier: 2, prompt: 'Where did Cloud9 win their historic 2018 CS:GO Major?', options: ['BOSTON', 'LONDON'], answerIndex: 0 },
+          { id: 'c9_09', tier: 2, prompt: 'Which neutral camp became C9 Blaber’s famous meme?', options: ['SCUTTLE', 'RED BUFF'], answerIndex: 0 },
+          { id: 'c9_10', tier: 2, prompt: 'Which C9 legend is known as the Smash Melee "GOAT"?', options: ['MANG0', 'HUNGRYBOX'], answerIndex: 0 },
+          { id: 'c9_11', tier: 2, prompt: 'Cloud9 White dominated which VALORANT circuit?', options: ['GAME CHANGERS', 'CHALLENGERS'], answerIndex: 0 },
+          { id: 'c9_12', tier: 2, prompt: 'How far did Cloud9 reach at 2018 LoL Worlds?', options: ['SEMIFINALS', 'GROUPS'], answerIndex: 0 },
+          { id: 'c9_13', tier: 2, prompt: 'In 2015, C9 won the NA Gauntlet via back-to-back...', options: ['REVERSE SWEEP', '3-0 SWEEPS'], answerIndex: 0 },
+          { id: 'c9_14', tier: 2, prompt: 'In 2018, Cloud9 also won the World Championship in...', options: ['ROCKET LEAGUE', 'DOTA 2'], answerIndex: 0 },
+
+          // --- TIER 3: DEEP CLOUD9 LORE & MILESTONES (6) ---
+          { id: 'c9_15', tier: 3, prompt: 'Cloud9 was officially founded in which year?', options: ['2013', '2019'], answerIndex: 0 },
+          { id: 'c9_16', tier: 3, prompt: 'Which C9 roster went 25-3 in their debut LCS split?', options: ['SUMMER 2013', 'SPRING 2021'], answerIndex: 0 },
+          { id: 'c9_17', tier: 3, prompt: 'Who was named MVP of Cloud9’s Boston 2018 Major win?', options: ['TARIK', 'S1MPLE'], answerIndex: 0 },
+          { id: 'c9_18', tier: 3, prompt: 'Cloud9’s headquarters is located in which US state?', options: ['CALIFORNIA', 'TEXAS'], answerIndex: 0 },
+          { id: 'c9_19', tier: 3, prompt: 'Which Cloud9 squad captured 6 straight NA GC titles?', options: ['C9 WHITE', 'C9 ACADEMY'], answerIndex: 0 },
+          { id: 'c9_20', tier: 3, prompt: 'Cloud9 was the FIRST North American team to win a...', options: ['CS:GO MAJOR', 'LOL WORLDS'], answerIndex: 0 }
+        ],
+
+        valorant: [
+          // --- TIER 1: VALORANT BASICS (7) ---
+          { id: 'val_01', tier: 1, prompt: 'How many players are on a standard VALORANT team?', options: ['5 PLAYERS', '6 PLAYERS'], answerIndex: 0 },
+          { id: 'val_02', tier: 1, prompt: 'In VALORANT, which side plants the Spike?', options: ['ATTACK', 'DEFENSE'], answerIndex: 0 },
+          { id: 'val_03', tier: 1, prompt: 'How many rounds win a standard VALORANT map (no OT)?', options: ['13 ROUNDS', '16 ROUNDS'], answerIndex: 0 },
+          { id: 'val_04', tier: 1, prompt: 'Which VALORANT Agent is a Duelist?', options: ['JETT', 'OMEN'], answerIndex: 0 },
+          { id: 'val_05', tier: 1, prompt: 'Which VALORANT weapon costs MORE credits?', options: ['OPERATOR', 'VANDAL'], answerIndex: 0 },
+          { id: 'val_06', tier: 1, prompt: 'How long does the Spike take to detonate after plant?', options: ['45 SECS', '90 SECS'], answerIndex: 0 },
+          { id: 'val_07', tier: 1, prompt: 'Which rifle deals a 1-tap headshot at ANY range?', options: ['VANDAL', 'PHANTOM'], answerIndex: 0 },
+
+          // --- TIER 2: AGENTS & MAPS (7) ---
+          { id: 'val_08', tier: 2, prompt: 'Which VALORANT Agent can revive a fallen teammate?', options: ['SAGE', 'SOVA'], answerIndex: 0 },
+          { id: 'val_09', tier: 2, prompt: 'Which map features three Spike sites (A, B, and C)?', options: ['HAVEN', 'ASCENT'], answerIndex: 0 },
+          { id: 'val_10', tier: 2, prompt: 'Which Agent role specializes in smokes and vision?', options: ['CONTROLLER', 'SENTINEL'], answerIndex: 0 },
+          { id: 'val_11', tier: 2, prompt: 'How many seconds does a full Spike defuse take?', options: ['7 SECS', '14 SECS'], answerIndex: 0 },
+          { id: 'val_12', tier: 2, prompt: 'Which sidearm is free to every player at round start?', options: ['CLASSIC', 'SHERIFF'], answerIndex: 0 },
+          { id: 'val_13', tier: 2, prompt: 'Which VALORANT Agent deploys an Alarmbot and Turret?', options: ['KILLJOY', 'PHOENIX'], answerIndex: 0 },
+          { id: 'val_14', tier: 2, prompt: 'Which map features one-way teleporters between lanes?', options: ['BIND', 'SPLIT'], answerIndex: 0 },
+
+          // --- TIER 3: PRO & C9 GRID STATS (6) ---
+          { id: 'val_15', tier: 3, prompt: 'GRID Stat: Which Controller did C9 lock MORE often?', options: ['OMEN', 'HARBOR'], answerIndex: 0 },
+          { id: 'val_16', tier: 3, prompt: 'GRID Stat: Which Initiator saw a HIGHER VCT pick rate?', options: ['SOVA', 'ISO'], answerIndex: 0 },
+          { id: 'val_17', tier: 3, prompt: 'GRID Stat: Which Sentinel anchored MORE C9 sites?', options: ['KILLJOY', 'DEADLOCK'], answerIndex: 0 },
+          { id: 'val_18', tier: 3, prompt: 'GRID Stat: Which sidearm nets MORE pro eco-round kills?', options: ['SHERIFF', 'SHORTY'], answerIndex: 0 },
+          { id: 'val_19', tier: 3, prompt: 'GRID Stat: Did Cloud9’s top map win rate finish OVER 60%?', options: ['OVER 60%', 'UNDER 40%'], answerIndex: 0 },
+          { id: 'val_20', tier: 3, prompt: 'GRID Stat: Winning Pistol Round shifts map win odds...', options: ['HIGHER', 'LOWER'], answerIndex: 0 }
+        ],
+
+        league: [
+          // --- TIER 1: LEAGUE BASICS (7) ---
+          { id: 'lol_01', tier: 1, prompt: 'Which League Champion was released FIRST?', options: ['AHRI', 'VIEGO'], answerIndex: 0 },
+          { id: 'lol_02', tier: 1, prompt: 'Which objective spawns in the top-side river pit?', options: ['BARON', 'DRAGON'], answerIndex: 0 },
+          { id: 'lol_03', tier: 1, prompt: 'Which League Champion arrived EARLIER?', options: ['JINX', 'AURORA'], answerIndex: 0 },
+          { id: 'lol_04', tier: 1, prompt: 'Which role usually starts the match with Smite?', options: ['JUNGLE', 'SUPPORT'], answerIndex: 0 },
+          { id: 'lol_05', tier: 1, prompt: 'Which League Champion came out FIRST?', options: ['LUX', 'YONE'], answerIndex: 0 },
+          { id: 'lol_06', tier: 1, prompt: 'How many lanes are on Summoner’s Rift?', options: ['3 LANES', '5 LANES'], answerIndex: 0 },
+          { id: 'lol_07', tier: 1, prompt: 'Destroying which structure wins a League match?', options: ['NEXUS', 'BARON PIT'], answerIndex: 0 },
+
+          // --- TIER 2: SUMMONER'S RIFT KNOWLEDGE (7) ---
+          { id: 'lol_08', tier: 2, prompt: 'Which jungle buff grants bonus Mana regeneration?', options: ['BLUE BUFF', 'RED BUFF'], answerIndex: 0 },
+          { id: 'lol_09', tier: 2, prompt: 'How many elemental Drakes unlock Dragon Soul?', options: ['4 DRAKES', '2 DRAKES'], answerIndex: 0 },
+          { id: 'lol_10', tier: 2, prompt: 'Which role normally pairs with the ADC in Bot Lane?', options: ['SUPPORT', 'MID LANE'], answerIndex: 0 },
+          { id: 'lol_11', tier: 2, prompt: 'Which Summoner Spell lets you blink instantly over walls?', options: ['FLASH', 'GHOST'], answerIndex: 0 },
+          { id: 'lol_12', tier: 2, prompt: 'Which river monster spawns BEFORE Baron Nashor?', options: ['RIFT HERALD', 'ELDER DRAKE'], answerIndex: 0 },
+          { id: 'lol_13', tier: 2, prompt: 'Which Champion wields a giant anchor as their weapon?', options: ['NAUTILUS', 'EZREAL'], answerIndex: 0 },
+          { id: 'lol_14', tier: 2, prompt: 'What is the max Champion level in a standard game?', options: ['LEVEL 18', 'LEVEL 25'], answerIndex: 0 },
+
+          // --- TIER 3: PRO & C9 GRID STATS (6) ---
+          { id: 'lol_15', tier: 3, prompt: 'GRID Stat: Which role averages MORE assists per game?', options: ['SUPPORT', 'TOP LANE'], answerIndex: 0 },
+          { id: 'lol_16', tier: 3, prompt: 'GRID Stat: Which Jungle pick fits C9’s early tempo style?', options: ['LEE SIN', 'YUUMI'], answerIndex: 0 },
+          { id: 'lol_17', tier: 3, prompt: 'GRID Stat: Which objective correlates stronger with C9 wins?', options: ['FIRST BARON', 'FIRST CRAB'], answerIndex: 0 },
+          { id: 'lol_18', tier: 3, prompt: 'GRID Stat: In Fearless Draft, picked champs lock for...', options: ['THE SERIES', 'ONE MINUTE'], answerIndex: 0 },
+          { id: 'lol_19', tier: 3, prompt: 'GRID Stat: Which lane typically posts the highest CS/min?', options: ['BOT / MID', 'SUPPORT'], answerIndex: 0 },
+          { id: 'lol_20', tier: 3, prompt: 'GRID Stat: Securing First Tower shifts pro win odds...', options: ['HIGHER', 'LOWER'], answerIndex: 0 }
+        ]
+      };
+
+      /* =======================================================================
+         2. SAFE PER-CATEGORY STORAGE & DEFAULT BOOTH LEADERBOARDS
+         ======================================================================= */
+      const STORAGE_KEY = 'c9_skybridge_sprint_lb_v3';
+      const DEFAULT_LEADERBOARDS = {
+        cloud9: [
+          { tag: 'STRT', score: 42800, gates: 20 },
+          { tag: 'JACK', score: 36400, gates: 18 },
+          { tag: 'MNG0', score: 29150, gates: 15 },
+          { tag: 'C9W1', score: 21500, gates: 12 },
+          { tag: 'BSTN', score: 15800, gates: 9 }
+        ],
+        valorant: [
+          { tag: 'OXY9', score: 41200, gates: 20 },
+          { tag: 'XEPP', score: 34900, gates: 17 },
+          { tag: 'JAZY', score: 28400, gates: 14 },
+          { tag: 'VCT1', score: 20900, gates: 11 },
+          { tag: 'SPIK', score: 14600, gates: 8 }
+        ],
+        league: [
+          { tag: 'BLBR', score: 43100, gates: 20 },
+          { tag: 'ZVEN', score: 35800, gates: 18 },
+          { tag: 'VLCN', score: 29600, gates: 15 },
+          { tag: 'SNKY', score: 22300, gates: 12 },
+          { tag: 'LCS9', score: 16200, gates: 9 }
+        ]
+      };
+
+      function cloneDefaultLeaderboards() {
+        return {
+          cloud9: DEFAULT_LEADERBOARDS.cloud9.map(e => ({ ...e })),
+          valorant: DEFAULT_LEADERBOARDS.valorant.map(e => ({ ...e })),
+          league: DEFAULT_LEADERBOARDS.league.map(e => ({ ...e }))
+        };
+      }
+
+      let memoryLeaderboards = cloneDefaultLeaderboards();
+
+      function loadAllLeaderboards() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              ['cloud9', 'valorant', 'league'].forEach(cat => {
+                if (Array.isArray(parsed[cat]) && parsed[cat].length > 0) {
+                  memoryLeaderboards[cat] = parsed[cat];
+                }
+              });
+            }
+          }
+        } catch (err) {
+          // Sandboxed iframe fallback
+        }
+        return memoryLeaderboards;
+      }
+
+      function loadLeaderboard(category) {
+        const all = loadAllLeaderboards();
+        return (all[category] || all.cloud9).slice();
+      }
+
+      function saveLeaderboard(category, entries) {
+        const sorted = entries
+          .slice()
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 5);
+        memoryLeaderboards[category] = sorted;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryLeaderboards));
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        return sorted;
+      }
+
+      function resetLeaderboardData() {
+        memoryLeaderboards = cloneDefaultLeaderboards();
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        return memoryLeaderboards;
+      }
+
+      /* =======================================================================
+         3. SYNTHESIZED WEB AUDIO (ZERO EXTERNAL SOUND URLS)
+         ======================================================================= */
+      const sfx = {
+        ctx: null,
+        muted: false,
+        ensureCtx() {
+          if (this.muted) return;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (err) {
+            // Audio optional
+          }
+        },
+        playSwitch() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } catch (err) {}
+        },
+        playSmash(streak, isTurbo) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const base = 460 + Math.min(streak || 1, 10) * 44;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = isTurbo ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.5, now + 0.14);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } catch (err) {}
+        },
+        playHitWrong() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(75, now + 0.24);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.27);
+          } catch (err) {}
+        },
+        playVictory() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              const t = now + idx * 0.09;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.14, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.34);
+            });
+          } catch (err) {}
+        }
+      };
+
+      /* =======================================================================
+         4. CORE GAME STATE & CONSTANTS
+         ======================================================================= */
+      const TOTAL_Q = 20;
+      const SEG_PER_Q = 30;            // Wide 30-unit spacing between consecutive gates
+      const LANE_X = 2.25;             // Left lane = -2.25, Right lane = +2.25 (clear open center gap)
+      const FINISH_Z = -(TOTAL_Q * SEG_PER_Q + 12); // -612
+      const MAX_HEARTS = 3;
+      const BASE_FOV = 44;
+      const recentIds = new Set();
+
+      const state = {
+        mode: 'attract',               // 'attract' | 'playing' | 'victory' | 'wipeout' | 'ended'
+        category: 'cloud9',            // 'cloud9' | 'valorant' | 'league' (defaults to Cloud9)
+        questions: [],
+        qIndex: 0,
+        zone: 1,
+        lane: -1,                      // -1 = Left, +1 = Right
+        runnerX: -LANE_X,
+        runnerVx: 0,                   // Critically damped spring velocity for silky lane switches
+        runnerZ: 0,
+        runnerY: 0,
+        runnerVy: 0,
+        runSpeed: 5.3,
+        isHoldingSprint: false,        // True ONLY while Space / Up / W is held down
+        touchSprintTimer: 0,           // Short boost for mobile swipe-up / double-tap
+        dashBoostTimer: 0,
+        collapseZ: 12.0,
+        animState: 'run',              // 'run' | 'dash' | 'stumble' | 'fall' | 'victory'
+        fovTarget: BASE_FOV,
+        shakeTime: 0,
+        score: 0,
+        correctCount: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: MAX_HEARTS,            // 3 hearts max: -1 on wrong, +1 on correct (capped at 3)
+        savedThisRun: false,
+        autoReturnTimer: 25,
+        pendingTimeout: null,
+        lastLaneTapTime: 0,
+        lastLaneTapSide: 0,
+        time: 0
+      };
+
+      function getStreakMultiplier(streak) {
+        if (streak >= 10) return 3.0;
+        if (streak >= 7)  return 2.5;
+        if (streak >= 4)  return 2.0;
+        if (streak >= 2)  return 1.5;
+        return 1.0;
+      }
+
+      function getBaseZoneSpeed(zone) {
+        if (zone === 3) return 6.8;
+        if (zone === 2) return 6.0;
+        return 5.3;
+      }
+
+      function getZoneForIndex(idx) {
+        if (idx >= 14) return 3;
+        if (idx >= 7)  return 2;
+        return 1;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      // Build a randomized 20-question deck for the selected category (7 Tier 1 + 7 Tier 2 + 6 Tier 3)
+      function pick20Questions(category) {
+        const bank = QUESTION_BANKS[category] || QUESTION_BANKS.cloud9;
+        const pickTier = (tier, count) => {
+          const pool = bank.filter(q => q.tier === tier);
+          return shuffle(pool).slice(0, count);
+        };
+
+        const raw = []
+          .concat(pickTier(1, 7))
+          .concat(pickTier(2, 7))
+          .concat(pickTier(3, 6));
+
+        return raw.map(q => {
+          const swap = Math.random() < 0.5;
+          return {
+            id: q.id,
+            tier: q.tier,
+            prompt: q.prompt,
+            options: swap ? [q.options[1], q.options[0]] : [q.options[0], q.options[1]],
+            answerIndex: swap ? (1 - q.answerIndex) : q.answerIndex
+          };
+        });
+      }
+
+      // Decoupled hooks filled in by the Three.js renderer once initialized
+      const worldHooks = {
+        rebuildWorld: () => {},
+        buildGatesForQuestions: () => {},
+        shatterGate: () => {},
+        updateHeartsVisuals: () => {},
+        resetRunnerRotation: () => {},
+        spawnVictoryConfetti: () => {},
+        projectRunner: () => ({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.45 })
+      };
+
+      // Gameplay callbacks exposed to the 3D collision loop
+      const gameHooks = {
+        onPassGate: () => {},
+        onReachFinish: () => {},
+        onSyncGateProgress: () => {}
+      };
+
+      /* =======================================================================
+         5. DOM INTERACTION & UI CONTROLLER (WIRED IMMEDIATELY ON LOAD)
+         ======================================================================= */
+      document.addEventListener('DOMContentLoaded', () => {
+        const touchStage = document.getElementById('touchStage');
+        const damageFlash = document.getElementById('damageFlash');
+        const popupLayer = document.getElementById('popupLayer');
+        const boothBadge = document.getElementById('boothBadge');
+
+        const playHud = document.getElementById('playHud');
+        const questionPrompt = document.getElementById('questionPrompt');
+        const gateProgressFill = document.getElementById('gateProgressFill');
+
+        const startOverlay = document.getElementById('startOverlay');
+        const categoryTabs = Array.from(document.querySelectorAll('.category-tab'));
+        const attractLeaderboardTitle = document.getElementById('attractLeaderboardTitle');
+        const attractLeaderboard = document.getElementById('attractLeaderboard');
+        const startBtn = document.getElementById('startBtn');
+
+        const endOverlay = document.getElementById('endOverlay');
+        const endTitle = document.getElementById('endTitle');
+        const endScore = document.getElementById('endScore');
+        const endCorrect = document.getElementById('endCorrect');
+        const tagInput = document.getElementById('tagInput');
+        const saveTagBtn = document.getElementById('saveTagBtn');
+        const endLeaderboard = document.getElementById('endLeaderboard');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const backAttractBtn = document.getElementById('backAttractBtn');
+
+        const staffModal = document.getElementById('staffModal');
+        const closeStaffBtn = document.getElementById('closeStaffBtn');
+        const toggleFullscreenBtn = document.getElementById('toggleFullscreenBtn');
+        const toggleSoundStaffBtn = document.getElementById('toggleSoundStaffBtn');
+        const resetLeaderboardBtn = document.getElementById('resetLeaderboardBtn');
+        const staffStatusMsg = document.getElementById('staffStatusMsg');
+
+        let autoReturnInterval = null;
+
+        function updateCategoryUI() {
+          categoryTabs.forEach(btn => {
+            const active = btn.dataset.category === state.category;
+            btn.className = active
+              ? 'category-tab rounded-xl py-2 font-display text-xs font-extrabold tracking-wider transition-all cursor-pointer bg-[#00AEEF] text-slate-950 shadow-sm'
+              : 'category-tab rounded-xl py-2 font-display text-xs font-extrabold tracking-wider transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-white/5';
+          });
+          const label = (CATEGORY_META[state.category] && CATEGORY_META[state.category].label) || 'Cloud9';
+          attractLeaderboardTitle.textContent = `${label} Leaderboard`;
+          renderLeaderboardList(attractLeaderboard, state.category);
+        }
+
+        function selectCategory(cat) {
+          if (!QUESTION_BANKS[cat] || state.category === cat) return;
+          state.category = cat;
+          updateCategoryUI();
+          if (state.mode === 'attract') {
+            state.questions = pick20Questions(state.category);
+            state.qIndex = 0;
+            state.runnerZ = 0;
+            state.collapseZ = 13.5;
+            worldHooks.rebuildWorld();
+            worldHooks.buildGatesForQuestions(state.questions);
+          }
+        }
+
+        function renderLeaderboardList(container, category, highlightTag) {
+          const entries = loadLeaderboard(category || state.category);
+          container.innerHTML = '';
+          entries.forEach((item, idx) => {
+            const isHighlighted = highlightTag && item.tag === highlightTag;
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between rounded-xl px-2.5 py-1.5 ${
+              isHighlighted ? 'bg-[#00AEEF]/25 border border-[#00AEEF]/50' : 'bg-white/5'
+            }`;
+            row.innerHTML = `
+              <div class="flex items-center gap-2">
+                <span class="font-display text-xs font-extrabold w-4 text-center ${
+                  idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-200' : idx === 2 ? 'text-amber-500' : 'text-slate-400'
+                }">#${idx + 1}</span>
+                <span class="font-display font-bold tracking-widest text-white">${item.tag}</span>
+              </div>
+              <div class="flex items-center gap-2.5 tabular-nums">
+                <span class="text-[10px] font-bold text-slate-400">${item.gates}/20</span>
+                <span class="font-display font-extrabold text-[#38BDF8]">${item.score.toLocaleString()}</span>
+              </div>
+            `;
+            container.appendChild(row);
+          });
+        }
+
+        function spawnProjectedPopup(text, colorClasses) {
+          const pos = worldHooks.projectRunner();
+          const el = document.createElement('div');
+          el.className = `projected-popup ${colorClasses}`;
+          el.textContent = text;
+          el.style.left = `${Math.max(70, Math.min(window.innerWidth - 70, pos.x))}px`;
+          el.style.top = `${Math.max(90, Math.min(window.innerHeight - 90, pos.y - 46))}px`;
+          popupLayer.appendChild(el);
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 920);
+        }
+
+        function syncBannerToCurrentGate() {
+          if (state.qIndex < state.questions.length) {
+            const q = state.questions[state.qIndex];
+            questionPrompt.textContent = q.prompt;
+            state.zone = getZoneForIndex(state.qIndex);
+            state.runSpeed = getBaseZoneSpeed(state.zone);
+          } else {
+            questionPrompt.textContent = 'FINAL SPRINT — CLAIM THE TROPHY!';
+          }
+        }
+
+        function setLane(targetLane) {
+          if (state.mode !== 'playing') return;
+          if (state.lane !== targetLane) {
+            state.lane = targetLane;
+            sfx.playSwitch();
+          }
+        }
+
+        function triggerTouchSprint() {
+          if (state.mode !== 'playing') return;
+          state.touchSprintTimer = 0.55;
+        }
+
+        function clearAutoReturn() {
+          if (autoReturnInterval) {
+            clearInterval(autoReturnInterval);
+            autoReturnInterval = null;
+          }
+        }
+
+        function enterAttractMode() {
+          clearAutoReturn();
+          if (state.pendingTimeout) {
+            clearTimeout(state.pendingTimeout);
+            state.pendingTimeout = null;
+          }
+
+          state.mode = 'attract';
+          state.questions = pick20Questions(state.category);
+          state.qIndex = 0;
+          state.zone = 1;
+          state.lane = -1;
+          state.runnerX = -LANE_X;
+          state.runnerVx = 0;
+          state.runnerZ = 0;
+          state.runnerY = 0;
+          state.runnerVy = 0;
+          state.runSpeed = 5.6;
+          state.collapseZ = 13.5;
+          state.animState = 'run';
+          state.isHoldingSprint = false;
+          state.touchSprintTimer = 0;
+          state.fovTarget = BASE_FOV;
+          state.hearts = MAX_HEARTS;
+          state.streak = 0;
+
+          worldHooks.resetRunnerRotation();
+          worldHooks.rebuildWorld();
+          worldHooks.buildGatesForQuestions(state.questions);
+          worldHooks.updateHeartsVisuals(MAX_HEARTS, 'init');
+
+          touchStage.classList.add('is-hidden');
+          playHud.classList.add('is-hidden');
+          endOverlay.classList.add('is-hidden');
+          startOverlay.classList.remove('is-hidden');
+          boothBadge.classList.remove('is-hidden');
+
+          updateCategoryUI();
+        }
+
+        function startNewRun() {
+          sfx.ensureCtx();
+          clearAutoReturn();
+          if (state.pendingTimeout) {
+            clearTimeout(state.pendingTimeout);
+            state.pendingTimeout = null;
+          }
+
+          state.mode = 'playing';
+          state.questions = pick20Questions(state.category);
+          state.qIndex = 0;
+          state.zone = 1;
+          state.score = 0;
+          state.correctCount = 0;
+          state.streak = 0;
+          state.bestStreak = 0;
+          state.hearts = MAX_HEARTS;
+          state.savedThisRun = false;
+
+          state.lane = -1;
+          state.runnerX = -LANE_X;
+          state.runnerVx = 0;
+          state.runnerZ = 0;
+          state.runnerY = 0;
+          state.runnerVy = 0;
+          state.runSpeed = getBaseZoneSpeed(1);
+          state.isHoldingSprint = false;
+          state.touchSprintTimer = 0;
+          state.dashBoostTimer = 0;
+          state.collapseZ = 12.0;
+          state.animState = 'run';
+          state.fovTarget = BASE_FOV;
+          state.shakeTime = 0;
+
+          worldHooks.resetRunnerRotation();
+          worldHooks.rebuildWorld();
+          worldHooks.buildGatesForQuestions(state.questions);
+          worldHooks.updateHeartsVisuals(MAX_HEARTS, 'init');
+
+          startOverlay.classList.add('is-hidden');
+          endOverlay.classList.add('is-hidden');
+          boothBadge.classList.add('is-hidden');
+          playHud.classList.remove('is-hidden');
+          touchStage.classList.remove('is-hidden');
+          gateProgressFill.style.width = '0%';
+
+          syncBannerToCurrentGate();
+        }
+
+        function showEndOverlay(won) {
+          state.mode = 'ended';
+          state.isHoldingSprint = false;
+          state.touchSprintTimer = 0;
+
+          touchStage.classList.add('is-hidden');
+          playHud.classList.add('is-hidden');
+          boothBadge.classList.remove('is-hidden');
+          endOverlay.classList.remove('is-hidden');
+
+          endTitle.textContent = won ? 'TROPHY CLAIMED!' : 'RUN OVER';
+          endScore.textContent = state.score.toLocaleString();
+          endCorrect.textContent = `${state.correctCount}/${TOTAL_Q}`;
+
+          saveTagBtn.disabled = false;
+          saveTagBtn.textContent = 'SAVE';
+          tagInput.value = '';
+          renderLeaderboardList(endLeaderboard, state.category);
+
+          state.autoReturnTimer = 25;
+          clearAutoReturn();
+          autoReturnInterval = setInterval(() => {
+            if (document.activeElement === tagInput || !staffModal.classList.contains('is-hidden')) return;
+            state.autoReturnTimer--;
+            if (state.autoReturnTimer <= 0) {
+              enterAttractMode();
+            }
+          }, 1000);
+        }
+
+        function triggerWipeout() {
+          if (state.mode !== 'playing') return;
+          state.mode = 'wipeout';
+          state.isHoldingSprint = false;
+          state.touchSprintTimer = 0;
+          touchStage.classList.add('is-hidden');
+          state.animState = 'fall';
+          state.runnerVy = 4.6;
+          state.shakeTime = 0.5;
+          state.collapseZ = state.runnerZ - 4.0;
+          sfx.playHitWrong();
+
+          state.pendingTimeout = setTimeout(() => {
+            showEndOverlay(false);
+          }, 1250);
+        }
+
+        function triggerVictory() {
+          if (state.mode !== 'playing') return;
+          state.mode = 'victory';
+          state.isHoldingSprint = false;
+          state.touchSprintTimer = 0;
+          touchStage.classList.add('is-hidden');
+
+          const bonus = 3000 + state.hearts * 600 + state.bestStreak * 150;
+          state.score += bonus;
+
+          state.animState = 'victory';
+          state.runnerVy = 6.2;
+          sfx.playVictory();
+          worldHooks.spawnVictoryConfetti();
+          spawnProjectedPopup(`+${bonus.toLocaleString()}`, 'text-amber-300');
+
+          state.pendingTimeout = setTimeout(() => {
+            showEndOverlay(true);
+          }, 1750);
+        }
+
+        // Hook: runner passes a 3D gate pair
+        gameHooks.onPassGate = (gateIdx, chosenLaneIdx) => {
+          if (state.mode !== 'playing' || gateIdx !== state.qIndex) return;
+          const q = state.questions[gateIdx];
+          if (!q) return;
+
+          const isCorrect = (chosenLaneIdx === q.answerIndex);
+          const wasSprinting = state.isHoldingSprint || state.touchSprintTimer > 0;
+          worldHooks.shatterGate(gateIdx, chosenLaneIdx, isCorrect);
+
+          if (isCorrect) {
+            state.correctCount++;
+            state.streak++;
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+            const mult = getStreakMultiplier(state.streak);
+            const turboBonus = wasSprinting ? 550 : 0;
+            const pts = Math.round((1000 + turboBonus) * mult);
+            state.score += pts;
+
+            let healed = false;
+            if (state.hearts < MAX_HEARTS) {
+              state.hearts++;
+              healed = true;
+            }
+            worldHooks.updateHeartsVisuals(state.hearts, healed ? 'heal' : 'idle');
+
+            state.animState = 'dash';
+            state.dashBoostTimer = 0.36;
+            state.runnerVy = wasSprinting ? 5.0 : 3.6;
+            state.collapseZ = Math.max(state.collapseZ, state.runnerZ + 14.5);
+
+            sfx.playSmash(state.streak, wasSprinting);
+            spawnProjectedPopup(`+${pts.toLocaleString()}`, wasSprinting ? 'text-amber-300' : 'text-emerald-300');
+          } else {
+            state.streak = 0;
+            state.hearts = Math.max(0, state.hearts - 1);
+            worldHooks.updateHeartsVisuals(state.hearts, 'damage');
+
+            state.animState = 'stumble';
+            state.dashBoostTimer = 0;
+            state.runnerVy = 3.2;
+            state.shakeTime = 0.36;
+            state.collapseZ = Math.min(state.collapseZ, state.runnerZ + 5.2);
+
+            damageFlash.style.opacity = '1';
+            setTimeout(() => { damageFlash.style.opacity = '0'; }, 240);
+
+            sfx.playHitWrong();
+          }
+
+          state.qIndex++;
+
+          if (state.hearts <= 0) {
+            triggerWipeout();
+            return;
+          }
+
+          syncBannerToCurrentGate();
+        };
+
+        gameHooks.onReachFinish = () => {
+          triggerVictory();
+        };
+
+        gameHooks.onSyncGateProgress = (ratio) => {
+          const pct = Math.max(0, Math.min(100, ratio * 100));
+          gateProgressFill.style.width = `${pct.toFixed(1)}%`;
+        };
+
+        // --- Button Events ---
+        categoryTabs.forEach(btn => {
+          btn.addEventListener('click', () => selectCategory(btn.dataset.category));
+        });
+        startBtn.addEventListener('click', startNewRun);
+        playAgainBtn.addEventListener('click', startNewRun);
+        backAttractBtn.addEventListener('click', enterAttractMode);
+
+        saveTagBtn.addEventListener('click', () => {
+          if (state.savedThisRun) return;
+          const cleanTag = (tagInput.value || 'C9FAN').toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 4) || 'C9_W';
+          tagInput.value = cleanTag;
+          const list = loadLeaderboard(state.category);
+          list.push({ tag: cleanTag, score: state.score, gates: Math.min(TOTAL_Q, state.qIndex) });
+          saveLeaderboard(state.category, list);
+          state.savedThisRun = true;
+          saveTagBtn.disabled = true;
+          saveTagBtn.textContent = 'SAVED';
+          renderLeaderboardList(endLeaderboard, state.category, cleanTag);
+        });
+
+        // --- Direct Touch & Mouse Steering on Open Viewport ---
+        let pointerStartX = 0;
+        let pointerStartY = 0;
+        let pointerDown = false;
+        let swiped = false;
+
+        touchStage.addEventListener('pointerdown', (e) => {
+          if (state.mode !== 'playing') return;
+          sfx.ensureCtx();
+          pointerDown = true;
+          swiped = false;
+          pointerStartX = e.clientX;
+          pointerStartY = e.clientY;
+        });
+
+        touchStage.addEventListener('pointermove', (e) => {
+          if (!pointerDown || state.mode !== 'playing' || swiped) return;
+          const dx = e.clientX - pointerStartX;
+          const dy = e.clientY - pointerStartY;
+          if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+            setLane(dx < 0 ? -1 : 1);
+            swiped = true;
+          } else if (dy < -42 && Math.abs(dy) > Math.abs(dx)) {
+            triggerTouchSprint();
+            swiped = true;
+          }
+        });
+
+        touchStage.addEventListener('pointerup', (e) => {
+          if (!pointerDown || state.mode !== 'playing') return;
+          pointerDown = false;
+          if (swiped) return;
+
+          const side = e.clientX < window.innerWidth * 0.5 ? -1 : 1;
+          const now = performance.now();
+          if (side === state.lane && side === state.lastLaneTapSide && (now - state.lastLaneTapTime) < 320) {
+            triggerTouchSprint();
+          } else {
+            setLane(side);
+          }
+          state.lastLaneTapTime = now;
+          state.lastLaneTapSide = side;
+        });
+
+        touchStage.addEventListener('pointercancel', () => {
+          pointerDown = false;
+        });
+
+        // --- Keyboard Controls (Hold Space / Up / W to Boost) ---
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'r') {
+            e.preventDefault();
+            openStaffModal();
+            return;
+          }
+
+          if (!staffModal.classList.contains('is-hidden')) {
+            if (e.key === 'Escape') closeStaffModal();
+            return;
+          }
+
+          if (document.activeElement === tagInput) {
+            if (e.key === 'Enter') saveTagBtn.click();
+            return;
+          }
+
+          if (state.mode === 'attract' && (e.code === 'Space' || e.key === 'Enter')) {
+            e.preventDefault();
+            startNewRun();
+            return;
+          }
+
+          if (state.mode !== 'playing') return;
+
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            setLane(-1);
+          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            setLane(1);
+          } else if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            state.isHoldingSprint = true;
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            state.isHoldingSprint = false;
+          }
+        });
+
+        window.addEventListener('blur', () => {
+          state.isHoldingSprint = false;
+        });
+
+        // --- Hidden Staff Modal (Hold C9 BOOTH 2.5s or Ctrl+Shift+R) ---
+        let staffHoldTimer = null;
+
+        function openStaffModal() {
+          staffStatusMsg.textContent = '';
+          toggleSoundStaffBtn.textContent = sfx.muted ? 'Sound: OFF' : 'Sound: ON';
+          staffModal.classList.remove('is-hidden');
+        }
+
+        function closeStaffModal() {
+          staffModal.classList.add('is-hidden');
+        }
+
+        boothBadge.addEventListener('pointerdown', () => {
+          staffHoldTimer = setTimeout(openStaffModal, 2500);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+          boothBadge.addEventListener(ev, () => {
+            if (staffHoldTimer) {
+              clearTimeout(staffHoldTimer);
+              staffHoldTimer = null;
+            }
+          });
+        });
+
+        closeStaffBtn.addEventListener('click', closeStaffModal);
+
+        toggleFullscreenBtn.addEventListener('click', () => {
+          try {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(() => {});
+              staffStatusMsg.textContent = 'Requested fullscreen mode.';
+            } else {
+              document.exitFullscreen().catch(() => {});
+              staffStatusMsg.textContent = 'Exited fullscreen mode.';
+            }
+          } catch (err) {
+            staffStatusMsg.textContent = 'Fullscreen unavailable in this frame.';
+          }
+        });
+
+        toggleSoundStaffBtn.addEventListener('click', () => {
+          sfx.muted = !sfx.muted;
+          toggleSoundStaffBtn.textContent = sfx.muted ? 'Sound: OFF' : 'Sound: ON';
+          staffStatusMsg.textContent = sfx.muted ? 'Audio muted.' : 'Audio enabled.';
+        });
+
+        resetLeaderboardBtn.addEventListener('click', () => {
+          resetLeaderboardData();
+          renderLeaderboardList(attractLeaderboard, state.category);
+          renderLeaderboardList(endLeaderboard, state.category);
+          staffStatusMsg.textContent = 'All category leaderboards reset.';
+        });
+
+        // Initial UI hydrate
+        updateCategoryUI();
+
+        /* =====================================================================
+           6. THREE.JS 2.5D/3D BACK-RIGHT VOXEL WORLD
+           ===================================================================== */
+        window.addEventListener('load', () => {
+          if (typeof THREE === 'undefined') return;
+
+          try {
+            const canvas = document.getElementById('voxelCanvas');
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            const scene = new THREE.Scene();
+            const skyZoneColors = [
+              new THREE.Color(0x63c5f7), // Zone 1: Morning Sky Blue
+              new THREE.Color(0x52a8e8), // Zone 2: Pro Circuit Golden-Tinted Sky
+              new THREE.Color(0x162447)  // Zone 3: Stratus Gauntlet Twilight Electric
+            ];
+            const fogZoneColors = [
+              new THREE.Color(0xbce7fd),
+              new THREE.Color(0xfcd9a8),
+              new THREE.Color(0x1e3a8a)
+            ];
+            const currentSky = skyZoneColors[0].clone();
+            const currentFog = fogZoneColors[0].clone();
+            scene.background = currentSky;
+            scene.fog = new THREE.Fog(currentFog, 38, 175);
+
+            // True Back-Right 3/4 Perspective Camera
+            const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, 0.5, 280);
+
+            // Lights
+            const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.95);
+            scene.add(hemiLight);
+
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            sunLight.position.set(16, 28, 18);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
+            sunLight.shadow.camera.near = 2;
+            sunLight.shadow.camera.far = 95;
+            sunLight.shadow.camera.left = -22;
+            sunLight.shadow.camera.right = 22;
+            sunLight.shadow.camera.top = 26;
+            sunLight.shadow.camera.bottom = -26;
+            scene.add(sunLight);
+            scene.add(sunLight.target);
+
+            // Shared Voxel Materials (Dark Slate Deck for High Contrast vs White Head)
+            const matDeckA = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.08 });
+            const matDeckB = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.72, metalness: 0.08 });
+            const matDeckGold = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.25 });
+            const matRail = new THREE.MeshStandardMaterial({ color: 0x00aeef, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.3 });
+            const matLaneGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x00aeef, emissiveIntensity: 0.6, roughness: 0.25 });
+            const matWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+            const matC9Blue = new THREE.MeshStandardMaterial({ color: 0x00aeef, roughness: 0.38 });
+            const matDarkNavy = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
+            const matSteel = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, metalness: 0.25 });
+            const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.22, roughness: 0.3, metalness: 0.45 });
+            const matEmerald = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.4, roughness: 0.3 });
+            const matCoral = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.38, roughness: 0.32 });
+            const matHeartEmpty = new THREE.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.4, roughness: 0.7 });
+            const matCloud = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 });
+            const matIslandTop = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.65 });
+            const matIslandRock = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+
+            // Scene Groups
+            const bridgeGroup = new THREE.Group();
+            const gatesGroup = new THREE.Group();
+            const landmarksGroup = new THREE.Group();
+            const heartsGroup = new THREE.Group();
+            const particlesGroup = new THREE.Group();
+            const cloudsGroup = new THREE.Group();
+            const windGroup = new THREE.Group();
+            scene.add(bridgeGroup, gatesGroup, landmarksGroup, heartsGroup, particlesGroup, cloudsGroup, windGroup);
+
+            /* -----------------------------------------------------------------
+               HELPER: Crisp Canvas Texture for 3D Signs & Gate Panels
+               ----------------------------------------------------------------- */
+            function makeTextTexture(text, bgColor, textColor, borderColor, w, h, fontSize) {
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext('2d');
+
+              ctx.fillStyle = bgColor;
+              ctx.fillRect(0, 0, w, h);
+
+              ctx.strokeStyle = borderColor;
+              ctx.lineWidth = Math.max(8, Math.round(h * 0.06));
+              ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+
+              ctx.fillStyle = textColor;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+
+              const words = String(text).split('\n');
+              let size = fontSize;
+              ctx.font = `900 ${size}px "Chakra Petch", "Inter", sans-serif`;
+              const longest = words.reduce((a, b) => (a.length > b.length ? a : b), '');
+              while (ctx.measureText(longest).width > w * 0.86 && size > 24) {
+                size -= 4;
+                ctx.font = `900 ${size}px "Chakra Petch", "Inter", sans-serif`;
+              }
+
+              const lineH = size * 1.12;
+              const startY = h / 2 - ((words.length - 1) * lineH) / 2;
+              words.forEach((line, i) => {
+                ctx.fillText(line, w / 2, startY + i * lineH);
+              });
+
+              const tex = new THREE.CanvasTexture(c);
+              tex.anisotropy = 4;
+              return tex;
+            }
+
+            /* -----------------------------------------------------------------
+               HELPER: Unobstructed 3D Board Sign
+               Vertical support posts ALWAYS terminate flush below the horizontal
+               plate (postHeight = boardCenterY - boardHeight / 2) and front text
+               plane sits at +0.06 along +Z to guarantee zero overlap/z-fighting.
+               ----------------------------------------------------------------- */
+            function createBoardSign({
+              text,
+              boardWidth,
+              boardHeight,
+              boardDepth = 0.34,
+              boardCenterY,
+              twinPosts = false,
+              bgColor = '#0f172a',
+              textColor = '#ffffff',
+              borderColor = '#00aeef',
+              postMat = matSteel
+            }) {
+              const grp = new THREE.Group();
+              const postHeight = Math.max(0.2, boardCenterY - boardHeight / 2);
+
+              if (twinPosts) {
+                const postOffset = boardWidth * 0.34;
+                [-postOffset, postOffset].forEach(px => {
+                  const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, postHeight, 0.26), postMat);
+                  post.position.set(px, postHeight / 2, 0);
+                  post.castShadow = true;
+                  grp.add(post);
+                });
+              } else {
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, postHeight, 0.3), postMat);
+                post.position.set(0, postHeight / 2, 0);
+                post.castShadow = true;
+                grp.add(post);
+              }
+
+              const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(boardWidth, boardHeight, boardDepth),
+                matDarkNavy
+              );
+              frame.position.set(0, boardCenterY, 0);
+              frame.castShadow = true;
+              grp.add(frame);
+
+              const tex = makeTextTexture(text, bgColor, textColor, borderColor, 512, 256, 86);
+              const faceMat = new THREE.MeshBasicMaterial({ map: tex });
+              const frontFace = new THREE.Mesh(
+                new THREE.PlaneGeometry(boardWidth * 0.94, boardHeight * 0.9),
+                faceMat
+              );
+              frontFace.position.set(0, boardCenterY, boardDepth / 2 + 0.06);
+              grp.add(frontFace);
+
+              return grp;
+            }
+
+            /* -----------------------------------------------------------------
+               HELPER: Floating Sky Island Base
+               ----------------------------------------------------------------- */
+            function createSkyIsland(x, y, z, w, d) {
+              const grp = new THREE.Group();
+              grp.position.set(x, y, z);
+
+              const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, d), matIslandTop);
+              top.position.y = -0.35;
+              top.receiveShadow = true;
+              grp.add(top);
+
+              const mid = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, 1.3, d * 0.78), matIslandRock);
+              mid.position.y = -1.35;
+              grp.add(mid);
+
+              const tip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.42, 1.1, d * 0.42), matDarkNavy);
+              tip.position.y = -2.5;
+              grp.add(tip);
+
+              return grp;
+            }
+
+            /* -----------------------------------------------------------------
+               VOXEL CLOUD-BOT RUNNER (SINGLE HERO)
+               ----------------------------------------------------------------- */
+            function createCloudBot() {
+              const root = new THREE.Group();
+
+              // Torso (C9 Sky-Blue Hoodie with clean flush white accent stripe)
+              const torso = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.96, 0.56), matC9Blue);
+              torso.position.y = 1.15;
+              torso.castShadow = true;
+              root.add(torso);
+
+              const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.93, 0.18, 0.57), matWhite);
+              stripe.position.y = 1.18;
+              root.add(stripe);
+
+              // Crisp White Voxel Head
+              const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.74, 0.74), matWhite);
+              head.position.y = 2.02;
+              head.castShadow = true;
+              root.add(head);
+
+              // Flush Front Visor Band
+              const visor = new THREE.Mesh(new THREE.BoxGeometry(0.79, 0.22, 0.38), matDarkNavy);
+              visor.position.set(0, 2.04, -0.19);
+              root.add(visor);
+
+              // Articulated Limbs
+              const armGeo = new THREE.BoxGeometry(0.26, 0.72, 0.26);
+              const legGeo = new THREE.BoxGeometry(0.3, 0.68, 0.3);
+
+              const leftArm = new THREE.Mesh(armGeo, matWhite);
+              leftArm.position.set(-0.62, 1.14, 0);
+              leftArm.castShadow = true;
+              const rightArm = new THREE.Mesh(armGeo, matWhite);
+              rightArm.position.set(0.62, 1.14, 0);
+              rightArm.castShadow = true;
+
+              const leftLeg = new THREE.Mesh(legGeo, matDarkNavy);
+              leftLeg.position.set(-0.24, 0.34, 0);
+              leftLeg.castShadow = true;
+              const rightLeg = new THREE.Mesh(legGeo, matDarkNavy);
+              rightLeg.position.set(0.24, 0.34, 0);
+              rightLeg.castShadow = true;
+
+              root.add(leftArm, rightArm, leftLeg, rightLeg);
+              root.userData = { leftArm, rightArm, leftLeg, rightLeg, head };
+              return root;
+            }
+
+            const runner = createCloudBot();
+            scene.add(runner);
+
+            /* -----------------------------------------------------------------
+               3 FLOATING 3D VOXEL HEARTS ABOVE THE RUNNER'S HEAD
+               ----------------------------------------------------------------- */
+            const HEART_PIXELS = [
+              [-1,  2], [ 1,  2],
+              [-2,  1], [-1,  1], [ 0,  1], [ 1,  1], [ 2,  1],
+              [-2,  0], [-1,  0], [ 0,  0], [ 1,  0], [ 2,  0],
+              [-1, -1], [ 0, -1], [ 1, -1],
+              [ 0, -2]
+            ];
+            const heartVoxelGeo = new THREE.BoxGeometry(0.11, 0.11, 0.15);
+            const heartSlots = [];
+            const HEART_SPACING = 0.76;
+
+            function createVoxelHeart(material) {
+              const g = new THREE.Group();
+              for (let i = 0; i < HEART_PIXELS.length; i++) {
+                const m = new THREE.Mesh(heartVoxelGeo, material);
+                m.position.set(HEART_PIXELS[i][0] * 0.105, HEART_PIXELS[i][1] * 0.105, 0);
+                g.add(m);
+              }
+              return g;
+            }
+
+            for (let i = 0; i < MAX_HEARTS; i++) {
+              const slotGrp = new THREE.Group();
+              const offsetX = (i - 1) * HEART_SPACING;
+              slotGrp.position.set(offsetX, 0, 0);
+
+              const fullMesh = createVoxelHeart(matCoral);
+              const emptyMesh = createVoxelHeart(matHeartEmpty);
+              emptyMesh.visible = false;
+
+              slotGrp.add(fullMesh, emptyMesh);
+              heartsGroup.add(slotGrp);
+              heartSlots.push({
+                grp: slotGrp,
+                fullMesh: fullMesh,
+                emptyMesh: emptyMesh,
+                offsetX: offsetX,
+                popScale: 1.0
+              });
+            }
+
+            /* -----------------------------------------------------------------
+               PARTICLES POOL
+               ----------------------------------------------------------------- */
+            const particleGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+            const activeParticles = [];
+
+            function spawnParticles(x, y, z, colorHex, count, spread) {
+              const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 });
+              for (let i = 0; i < count; i++) {
+                const m = new THREE.Mesh(particleGeo, mat);
+                m.position.set(
+                  x + (Math.random() - 0.5) * spread,
+                  y + (Math.random() - 0.5) * spread,
+                  z + (Math.random() - 0.5) * spread
+                );
+                particlesGroup.add(m);
+                activeParticles.push({
+                  mesh: m,
+                  vx: (Math.random() - 0.5) * 7.5,
+                  vy: 2.5 + Math.random() * 6.5,
+                  vz: (Math.random() - 0.5) * 7.5,
+                  life: 0.65 + Math.random() * 0.45
+                });
+              }
+            }
+
+            function updateHeartsVisuals(currentHearts, eventType) {
+              for (let i = 0; i < heartSlots.length; i++) {
+                const slot = heartSlots[i];
+                const isFull = i < currentHearts;
+                slot.fullMesh.visible = isFull;
+                slot.emptyMesh.visible = !isFull;
+
+                if (eventType === 'heal' && i === currentHearts - 1) {
+                  slot.popScale = 1.65;
+                  spawnParticles(state.runnerX + slot.offsetX, state.runnerY + 2.95, state.runnerZ, 0x10b981, 8, 0.8);
+                } else if (eventType === 'damage' && i === currentHearts) {
+                  slot.popScale = 0.65;
+                  spawnParticles(state.runnerX + slot.offsetX, state.runnerY + 2.95, state.runnerZ, 0xf43f5e, 14, 1.0);
+                } else if (eventType === 'init') {
+                  slot.popScale = 1.0;
+                  slot.grp.scale.set(1, 1, 1);
+                }
+              }
+            }
+
+            /* -----------------------------------------------------------------
+               BRIDGE TILES (DARK SLATE 2-LANE DECK + CRUMBLE TRACKING)
+               ----------------------------------------------------------------- */
+            const BRIDGE_WIDTH = 8.8;
+            const TILE_LEN = 3.0;
+            const bridgeTiles = [];
+            const tileGeo = new THREE.BoxGeometry(BRIDGE_WIDTH, 0.65, TILE_LEN - 0.08);
+            const railGeo = new THREE.BoxGeometry(0.24, 0.36, TILE_LEN - 0.08);
+            const dividerGeo = new THREE.BoxGeometry(0.18, 0.06, TILE_LEN * 0.52);
+
+            function rebuildDynamicWorld() {
+              // Clear old tiles
+              while (bridgeGroup.children.length > 0) {
+                bridgeGroup.remove(bridgeGroup.children[0]);
+              }
+              bridgeTiles.length = 0;
+
+              // Build tiles from z = +15 to FINISH_Z - 15
+              let idx = 0;
+              for (let z = 15; z >= FINISH_Z - 12; z -= TILE_LEN) {
+                const tileGrp = new THREE.Group();
+                tileGrp.position.set(0, -0.325, z);
+
+                const isFinishArea = z <= FINISH_Z + 6;
+                const mat = isFinishArea ? matDeckGold : (idx % 2 === 0 ? matDeckA : matDeckB);
+                const deck = new THREE.Mesh(tileGeo, mat);
+                deck.receiveShadow = true;
+                tileGrp.add(deck);
+
+                // Glowing sky-blue side rails
+                const railL = new THREE.Mesh(railGeo, matRail);
+                railL.position.set(-BRIDGE_WIDTH / 2 + 0.14, 0.42, 0);
+                const railR = new THREE.Mesh(railGeo, matRail);
+                railR.position.set(BRIDGE_WIDTH / 2 - 0.14, 0.42, 0);
+                tileGrp.add(railL, railR);
+
+                // Center lane divider strip
+                if (!isFinishArea) {
+                  const div = new THREE.Mesh(dividerGeo, matLaneGlow);
+                  div.position.set(0, 0.34, 0);
+                  tileGrp.add(div);
+                }
+
+                bridgeGroup.add(tileGrp);
+                bridgeTiles.push({
+                  grp: tileGrp,
+                  baseZ: z,
+                  falling: false,
+                  vy: 0,
+                  rotSpeed: (Math.random() - 0.5) * 2.4
+                });
+                idx++;
+              }
+            }
+
+            /* -----------------------------------------------------------------
+               20 PAIRS OF SHATTERING 3D ANSWER GATES (CLEAR CENTER GAP)
+               ----------------------------------------------------------------- */
+            const gatePairs = [];
+
+            function buildGatesForQuestions(questions) {
+              while (gatesGroup.children.length > 0) {
+                gatesGroup.remove(gatesGroup.children[0]);
+              }
+              gatePairs.length = 0;
+
+              const gateWidth = 3.55;
+              const gateHeight = 2.6;
+              const pillarGeo = new THREE.BoxGeometry(0.24, gateHeight + 0.35, 0.24);
+              const topBarGeo = new THREE.BoxGeometry(gateWidth + 0.24, 0.22, 0.26);
+
+              questions.forEach((q, idx) => {
+                const z = -((idx + 1) * SEG_PER_Q);
+                const pairRecord = { z: z, resolved: false, panels: [] };
+
+                for (let laneIdx = 0; laneIdx < 2; laneIdx++) {
+                  const centerX = laneIdx === 0 ? -LANE_X : LANE_X;
+                  const g = new THREE.Group();
+                  g.position.set(centerX, 0, z);
+
+                  const pL = new THREE.Mesh(pillarGeo, matRail);
+                  pL.position.set(-gateWidth / 2, (gateHeight + 0.35) / 2, 0);
+                  const pR = new THREE.Mesh(pillarGeo, matRail);
+                  pR.position.set(gateWidth / 2, (gateHeight + 0.35) / 2, 0);
+                  const topBar = new THREE.Mesh(topBarGeo, matWhite);
+                  topBar.position.set(0, gateHeight + 0.22, 0);
+                  g.add(pL, pR, topBar);
+
+                  // Clean option panel with NO redundant "LEFT" / "RIGHT" labels
+                  const tex = makeTextTexture(
+                    q.options[laneIdx],
+                    'rgba(14, 116, 174, 0.90)',
+                    '#ffffff',
+                    '#7dd3fc',
+                    512,
+                    256,
+                    92
+                  );
+                  const panelMat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    transparent: true,
+                    opacity: 0.94,
+                    side: THREE.DoubleSide
+                  });
+                  const panel = new THREE.Mesh(new THREE.PlaneGeometry(gateWidth - 0.16, gateHeight - 0.1), panelMat);
+                  panel.position.set(0, gateHeight / 2 + 0.1, 0);
+                  g.add(panel);
+
+                  gatesGroup.add(g);
+                  pairRecord.panels.push({ group: g, panel: panel, centerX: centerX });
+                }
+
+                gatePairs.push(pairRecord);
+              });
+            }
+
+            function shatterGate(gateIdx, chosenLaneIdx, isCorrect) {
+              const pair = gatePairs[gateIdx];
+              if (!pair || pair.resolved) return;
+              pair.resolved = true;
+
+              const hit = pair.panels[chosenLaneIdx];
+              if (hit && hit.panel) {
+                hit.panel.visible = false;
+                spawnParticles(
+                  hit.centerX,
+                  1.5,
+                  pair.z,
+                  isCorrect ? 0x10b981 : 0xf43f5e,
+                  20,
+                  2.4
+                );
+              }
+            }
+
+            /* -----------------------------------------------------------------
+               10 UNOBSTRUCTED CLOUD9 HALL OF FAME 3D VOXEL LANDMARKS
+               (Aligned to SEG_PER_Q = 30 spacing)
+               ----------------------------------------------------------------- */
+            const animatedLandmarks = [];
+
+            function buildHallOfFameLandmarks() {
+              // 1. Q2 (z = -60): "DON'T C9!" Warning Sign
+              const isl1 = createSkyIsland(-9.5, 0.2, -60, 6.2, 4.6);
+              const signDontC9 = createBoardSign({
+                text: "DON'T C9!",
+                boardWidth: 5.2,
+                boardHeight: 2.3,
+                boardCenterY: 3.1,
+                twinPosts: true,
+                bgColor: '#f59e0b',
+                textColor: '#0f172a',
+                borderColor: '#0f172a'
+              });
+              signDontC9.rotation.y = 0.22;
+              isl1.add(signDontC9);
+              landmarksGroup.add(isl1);
+
+              // 2. Q4 (z = -120): Rotating Giant C9 Jersey
+              const isl2 = createSkyIsland(9.6, 0.4, -120, 5.6, 5.2);
+              const jersey = new THREE.Group();
+              jersey.position.y = 2.6;
+              const jBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.9), matC9Blue);
+              const jStripe = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.7, 0.94), matWhite);
+              jStripe.position.y = 0.45;
+              const jSleeveL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.85), matWhite);
+              jSleeveL.position.set(-1.75, 0.85, 0);
+              const jSleeveR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.85), matWhite);
+              jSleeveR.position.set(1.75, 0.85, 0);
+              const jCollar = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.4, 0.95), matDarkNavy);
+              jCollar.position.y = 1.55;
+              jersey.add(jBody, jStripe, jSleeveL, jSleeveR, jCollar);
+              isl2.add(jersey);
+              landmarksGroup.add(isl2);
+              animatedLandmarks.push({ obj: jersey, type: 'spin', speed: 0.9 });
+
+              // 3. Q6 (z = -180): The Voxel Crab (Blaber nod)
+              const isl3 = createSkyIsland(-9.4, 0.0, -180, 5.8, 5.2);
+              const crab = new THREE.Group();
+              crab.position.y = 1.2;
+              const crabBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 2.0), matC9Blue);
+              const clawL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.95), matWhite);
+              clawL.position.set(-1.9, 0.75, 0.85);
+              const clawR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.95), matWhite);
+              clawR.position.set(1.9, 0.75, 0.85);
+              const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.65, 0.32), matDarkNavy);
+              eyeL.position.set(-0.6, 0.9, 0.65);
+              const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.65, 0.32), matDarkNavy);
+              eyeR.position.set(0.6, 0.9, 0.65);
+              crab.add(crabBody, clawL, clawR, eyeL, eyeR);
+              isl3.add(crab);
+              landmarksGroup.add(isl3);
+              animatedLandmarks.push({ obj: crab, type: 'bob', baseY: 1.2, speed: 3.2 });
+
+              // 4. Q8 (z = -240): "LCS" & "RLCS '18" Rafter Banners (twin outer posts strictly outside banner width)
+              function createRafterBanner(x, z, label) {
+                const grp = new THREE.Group();
+                grp.position.set(x, 0, z);
+                const bw = 3.4;
+                const bh = 4.6;
+                const postOffset = bw / 2 + 0.55; // Strictly outside banner width!
+                const postH = 7.4;
+
+                [-postOffset, postOffset].forEach(px => {
+                  const p = new THREE.Mesh(new THREE.BoxGeometry(0.28, postH, 0.28), matSteel);
+                  p.position.set(px, postH / 2, 0);
+                  grp.add(p);
+                });
+                const crossbar = new THREE.Mesh(new THREE.BoxGeometry(postOffset * 2 + 0.4, 0.3, 0.3), matSteel);
+                crossbar.position.set(0, postH, 0);
+                grp.add(crossbar);
+
+                const back = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.2), matC9Blue);
+                back.position.set(0, postH - bh / 2 - 0.35, 0);
+                grp.add(back);
+
+                const tex = makeTextTexture(label, '#00aeef', '#ffffff', '#ffffff', 512, 512, 92);
+                const face = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.94, bh * 0.94), new THREE.MeshBasicMaterial({ map: tex }));
+                face.position.set(0, postH - bh / 2 - 0.35, 0.16);
+                grp.add(face);
+
+                return grp;
+              }
+              const isl4L = createSkyIsland(-9.8, 0, -240, 6.2, 4.2);
+              isl4L.add(createRafterBanner(0, 0, 'LCS\nCHAMPS'));
+              const isl4R = createSkyIsland(9.8, 0, -240, 6.2, 4.2);
+              isl4R.add(createRafterBanner(0, 0, "RLCS '18\nWORLD"));
+              landmarksGroup.add(isl4L, isl4R);
+
+              // 5. Q11 (z = -330): Reverse Sweep U-Turn Arrow
+              const isl5 = createSkyIsland(-9.4, 0.2, -330, 5.8, 4.8);
+              const revSign = createBoardSign({
+                text: 'REVERSE\nSWEEP',
+                boardWidth: 4.8,
+                boardHeight: 2.6,
+                boardCenterY: 3.3,
+                twinPosts: true,
+                bgColor: '#0284c7',
+                textColor: '#ffffff',
+                borderColor: '#f59e0b'
+              });
+              revSign.rotation.y = 0.2;
+              isl5.add(revSign);
+              landmarksGroup.add(isl5);
+
+              // 6. Q13 (z = -390): Golden Voxel Goat (Mang0 nod)
+              const isl6 = createSkyIsland(9.5, 0.2, -390, 5.6, 5.2);
+              const goat = new THREE.Group();
+              goat.position.y = 1.6;
+              const gBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.2), matGold);
+              const gHead = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), matGold);
+              gHead.position.set(-1.3, 0.95, 0);
+              const hornL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 0.25), matWhite);
+              hornL.position.set(-1.3, 1.75, -0.3);
+              const hornR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 0.25), matWhite);
+              hornR.position.set(-1.3, 1.75, 0.3);
+              [[-0.75, -0.4], [0.75, -0.4], [-0.75, 0.4], [0.75, 0.4]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.1, 0.35), matGold);
+                leg.position.set(lx, -1.0, lz);
+                goat.add(leg);
+              });
+              goat.add(gBody, gHead, hornL, hornR);
+              isl6.add(goat);
+              landmarksGroup.add(isl6);
+              animatedLandmarks.push({ obj: goat, type: 'spin', speed: 0.7 });
+
+              // 7. Q15 (z = -450): "STRATUS" Archway Gate spanning the bridge (pillars strictly outside signboard)
+              const stratusGate = new THREE.Group();
+              stratusGate.position.set(0, 0, -450);
+              const archPillarH = 8.4;
+              [-5.4, 5.4].forEach(px => {
+                const p = new THREE.Mesh(new THREE.BoxGeometry(0.95, archPillarH, 0.95), matC9Blue);
+                p.position.set(px, archPillarH / 2, 0);
+                stratusGate.add(p);
+              });
+              const archHeader = new THREE.Mesh(new THREE.BoxGeometry(11.8, 2.0, 0.9), matDarkNavy);
+              archHeader.position.set(0, archPillarH - 0.6, 0);
+              stratusGate.add(archHeader);
+              const stratusTex = makeTextTexture('STRATUS GAUNTLET', '#0f172a', '#38bdf8', '#00aeef', 1024, 256, 86);
+              const stratusFace = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.7), new THREE.MeshBasicMaterial({ map: stratusTex }));
+              stratusFace.position.set(0, archPillarH - 0.6, 0.52);
+              stratusGate.add(stratusFace);
+              landmarksGroup.add(stratusGate);
+
+              // 8. Q17 (z = -510): C9 White Dynasty Crown
+              const isl8 = createSkyIsland(-9.4, 0.3, -510, 5.4, 5.4);
+              const crown = new THREE.Group();
+              crown.position.y = 2.4;
+              const cBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 2.8), matWhite);
+              crown.add(cBase);
+              [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [0, 1.1], [0, -1.1]].forEach(([cx, cz]) => {
+                const spike = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 0.55), matGold);
+                spike.position.set(cx, 0.95, cz);
+                crown.add(spike);
+              });
+              isl8.add(crown);
+              landmarksGroup.add(isl8);
+              animatedLandmarks.push({ obj: crown, type: 'spin', speed: 1.05 });
+
+              // 9. Q19 (z = -570): "BOSTON '18" Major Monument
+              const isl9 = createSkyIsland(9.5, 0.2, -570, 6.2, 5.4);
+              const ped = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 2.4), matDarkNavy);
+              ped.position.y = 1.1;
+              isl9.add(ped);
+              const bostonTex = makeTextTexture("BOSTON '18", '#0f172a', '#f59e0b', '#f59e0b', 512, 256, 78);
+              const bostonPlaque = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.5), new THREE.MeshBasicMaterial({ map: bostonTex }));
+              bostonPlaque.position.set(0, 1.15, 1.26);
+              isl9.add(bostonPlaque);
+
+              const majorCup = new THREE.Group();
+              majorCup.position.y = 3.2;
+              const cupStem = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.2, 0.65), matGold);
+              const cupBowl = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.4, 1.9), matGold);
+              cupBowl.position.y = 1.1;
+              majorCup.add(cupStem, cupBowl);
+              isl9.add(majorCup);
+              landmarksGroup.add(isl9);
+              animatedLandmarks.push({ obj: majorCup, type: 'spin', speed: 0.85 });
+
+              // 10. Q20 (FINISH_Z = -612): "#C9WIN" Finale Signs + Giant Golden Trophy Podium & Victory Arch
+              const finale = new THREE.Group();
+              finale.position.set(0, 0, FINISH_Z);
+
+              const signL = createBoardSign({
+                text: '#C9WIN',
+                boardWidth: 4.4,
+                boardHeight: 2.0,
+                boardCenterY: 3.1,
+                twinPosts: true,
+                bgColor: '#00aeef',
+                textColor: '#ffffff',
+                borderColor: '#ffffff'
+              });
+              signL.position.set(-7.8, 0, 2.5);
+              signL.rotation.y = 0.25;
+
+              const signR = createBoardSign({
+                text: '#C9WIN',
+                boardWidth: 4.4,
+                boardHeight: 2.0,
+                boardCenterY: 3.1,
+                twinPosts: true,
+                bgColor: '#00aeef',
+                textColor: '#ffffff',
+                borderColor: '#ffffff'
+              });
+              signR.position.set(7.8, 0, 2.5);
+              signR.rotation.y = -0.25;
+              finale.add(signL, signR);
+
+              // Stepped Trophy Podium
+              const pod1 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.8, 6.2), matDarkNavy);
+              pod1.position.set(0, 0.4, -3.5);
+              const pod2 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.8, 4.2), matC9Blue);
+              pod2.position.set(0, 1.2, -3.5);
+              finale.add(pod1, pod2);
+
+              // Giant Golden Voxel Trophy
+              const trophy = new THREE.Group();
+              trophy.position.set(0, 2.4, -3.5);
+              const tBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 2.2), matGold);
+              const tStem = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.9), matGold);
+              tStem.position.y = 1.2;
+              const tBowl = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 2.6), matGold);
+              tBowl.position.y = 3.1;
+              const tHandleL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.6, 0.65), matWhite);
+              tHandleL.position.set(-2.0, 3.1, 0);
+              const tHandleR = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.6, 0.65), matWhite);
+              tHandleR.position.set(2.0, 3.1, 0);
+              trophy.add(tBase, tStem, tBowl, tHandleL, tHandleR);
+              finale.add(trophy);
+              animatedLandmarks.push({ obj: trophy, type: 'spin', speed: 0.75 });
+
+              // Victory Arch Beams
+              [-5.2, 5.2].forEach(ax => {
+                const beam = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11.5, 0.8), matGold);
+                beam.position.set(ax, 5.75, -3.5);
+                finale.add(beam);
+              });
+              const topArch = new THREE.Mesh(new THREE.BoxGeometry(11.4, 1.0, 0.9), matGold);
+              topArch.position.set(0, 11.6, -3.5);
+              finale.add(topArch);
+
+              landmarksGroup.add(finale);
+            }
+
+            /* -----------------------------------------------------------------
+               AMBIENT VOXEL CLOUDS & ZONE 3 WIND STREAKS
+               ----------------------------------------------------------------- */
+            const driftingClouds = [];
+            for (let i = 0; i < 42; i++) {
+              const cg = new THREE.Group();
+              const mainW = 3.5 + Math.random() * 5.0;
+              const m1 = new THREE.Mesh(new THREE.BoxGeometry(mainW, 1.1, 2.4), matCloud);
+              const m2 = new THREE.Mesh(new THREE.BoxGeometry(mainW * 0.62, 0.9, 1.9), matCloud);
+              m2.position.set((Math.random() - 0.5) * 1.4, 0.8, 0);
+              cg.add(m1, m2);
+              const side = Math.random() < 0.5 ? -1 : 1;
+              cg.position.set(
+                side * (12 + Math.random() * 28),
+                -4 + Math.random() * 18,
+                10 - Math.random() * 640
+              );
+              cloudsGroup.add(cg);
+              driftingClouds.push({ grp: cg, speed: 0.35 + Math.random() * 0.7 });
+            }
+
+            const windLines = [];
+            const windGeo = new THREE.BoxGeometry(0.08, 0.08, 4.2);
+            const windMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 });
+            for (let i = 0; i < 24; i++) {
+              const w = new THREE.Mesh(windGeo, windMat);
+              w.position.set((Math.random() - 0.5) * 20, 1 + Math.random() * 9, -Math.random() * 45);
+              windGroup.add(w);
+              windLines.push(w);
+            }
+            windGroup.visible = false;
+
+            // Build static landmarks once
+            buildHallOfFameLandmarks();
+
+            // Expose hooks back to DOM controller
+            worldHooks.rebuildWorld = rebuildDynamicWorld;
+            worldHooks.buildGatesForQuestions = buildGatesForQuestions;
+            worldHooks.shatterGate = shatterGate;
+            worldHooks.updateHeartsVisuals = updateHeartsVisuals;
+            worldHooks.resetRunnerRotation = () => {
+              runner.rotation.set(0, 0, 0);
+            };
+            worldHooks.spawnVictoryConfetti = () => {
+              const colors = [0x00aeef, 0xf59e0b, 0x10b981, 0xffffff];
+              for (let i = 0; i < 4; i++) {
+                spawnParticles(state.runnerX, state.runnerY + 3.0, state.runnerZ - 2, colors[i], 18, 4.5);
+              }
+            };
+            worldHooks.projectRunner = () => {
+              const v = new THREE.Vector3(state.runnerX, state.runnerY + 2.4, state.runnerZ);
+              v.project(camera);
+              return {
+                x: (v.x * 0.5 + 0.5) * window.innerWidth,
+                y: (-v.y * 0.5 + 0.5) * window.innerHeight
+              };
+            };
+
+            // Initialize attract world immediately
+            enterAttractMode();
+
+            // Responsive Resize
+            window.addEventListener('resize', () => {
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            /* -----------------------------------------------------------------
+               MAIN 60FPS ANIMATION LOOP
+               ----------------------------------------------------------------- */
+            let lastTime = performance.now();
+
+            function animate(now) {
+              requestAnimationFrame(animate);
+              const dt = Math.min(0.05, (now - lastTime) / 1000);
+              lastTime = now;
+              state.time += dt;
+
+              // 1. Update Sky Lighting by Zone
+              const zIdx = Math.max(0, Math.min(2, state.zone - 1));
+              currentSky.lerp(skyZoneColors[zIdx], Math.min(1, dt * 2.2));
+              currentFog.lerp(fogZoneColors[zIdx], Math.min(1, dt * 2.2));
+              scene.background = currentSky;
+              scene.fog.color.copy(currentFog);
+
+              // Wind streaks visible in Zone 3 or while sprinting
+              const sprintingNow = state.mode === 'playing' && (state.isHoldingSprint || state.touchSprintTimer > 0);
+              windGroup.visible = (state.zone === 3 || sprintingNow);
+              if (windGroup.visible) {
+                for (let i = 0; i < windLines.length; i++) {
+                  const wl = windLines[i];
+                  wl.position.z += (sprintingNow ? 52 : 28) * dt;
+                  if (wl.position.z > state.runnerZ + 8) {
+                    wl.position.z = state.runnerZ - 35 - Math.random() * 25;
+                    wl.position.x = (Math.random() - 0.5) * 18;
+                    wl.position.y = 0.8 + Math.random() * 8;
+                  }
+                }
+              }
+
+              // 2. Runner Movement & Physics
+              if (state.mode === 'attract') {
+                state.runnerZ -= state.runSpeed * dt;
+                state.collapseZ = state.runnerZ + 12.5;
+
+                // Auto-steer into the right gate during Attract demo
+                if (state.qIndex < state.questions.length) {
+                  const q = state.questions[state.qIndex];
+                  const gp = gatePairs[state.qIndex];
+                  if (q && gp) {
+                    state.lane = q.answerIndex === 0 ? -1 : 1;
+                    if (state.runnerZ <= gp.z + 0.7) {
+                      shatterGate(state.qIndex, q.answerIndex, true);
+                      state.qIndex++;
+                    }
+                  }
+                }
+                if (state.runnerZ < FINISH_Z + 32) {
+                  state.runnerZ = 0;
+                  state.collapseZ = 13.5;
+                  state.qIndex = 0;
+                  state.questions = pick20Questions(state.category);
+                  rebuildDynamicWorld();
+                  buildGatesForQuestions(state.questions);
+                }
+              } else if (state.mode === 'playing') {
+                if (state.touchSprintTimer > 0) {
+                  state.touchSprintTimer = Math.max(0, state.touchSprintTimer - dt);
+                }
+                if (state.dashBoostTimer > 0) {
+                  state.dashBoostTimer = Math.max(0, state.dashBoostTimer - dt);
+                }
+
+                // Speed boost ONLY while Space/Up/W is held (or short mobile swipe-up)
+                const boostMult = (state.isHoldingSprint || state.touchSprintTimer > 0)
+                  ? 2.85
+                  : (state.dashBoostTimer > 0 ? 1.45 : 1.0);
+                const forwardSpeed = state.runSpeed * boostMult;
+                state.runnerZ -= forwardSpeed * dt;
+
+                // Collapse wave trails smoothly behind the runner
+                const collapseCatchup = state.runSpeed * 0.82;
+                state.collapseZ = Math.min(state.collapseZ - collapseCatchup * dt, state.runnerZ + 16.0);
+
+                // Gate proximity meter & collision check
+                if (state.qIndex < gatePairs.length) {
+                  const gp = gatePairs[state.qIndex];
+                  const prevZ = state.qIndex === 0 ? 0 : gatePairs[state.qIndex - 1].z;
+                  const ratio = (prevZ - state.runnerZ) / Math.max(1, prevZ - gp.z);
+                  gameHooks.onSyncGateProgress(ratio);
+
+                  if (state.runnerZ <= gp.z + 0.65) {
+                    const chosenLaneIdx = state.runnerX < 0 ? 0 : 1;
+                    gameHooks.onPassGate(state.qIndex, chosenLaneIdx);
+                  }
+                } else {
+                  gameHooks.onSyncGateProgress(1);
+                  if (state.runnerZ <= FINISH_Z + 2.0) {
+                    gameHooks.onReachFinish();
+                  }
+                }
+
+                // Vertical hop / gravity
+                if (state.runnerY > 0 || state.runnerVy !== 0) {
+                  state.runnerY += state.runnerVy * dt;
+                  state.runnerVy -= 18.0 * dt;
+                  if (state.runnerY <= 0) {
+                    state.runnerY = 0;
+                    state.runnerVy = 0;
+                    if (state.animState === 'stumble' || state.animState === 'dash') {
+                      state.animState = 'run';
+                    }
+                  }
+                }
+
+                // Dynamic FOV kick while holding sprint
+                state.fovTarget = (state.isHoldingSprint || state.touchSprintTimer > 0) ? BASE_FOV + 6.5 : BASE_FOV;
+              } else if (state.mode === 'wipeout') {
+                state.runnerY += state.runnerVy * dt;
+                state.runnerVy -= 22.0 * dt;
+                state.runnerZ -= 2.2 * dt;
+                runner.rotation.x += 5.2 * dt;
+                runner.rotation.z += 3.6 * dt;
+              } else if (state.mode === 'victory') {
+                state.runnerY = Math.abs(Math.sin(state.time * 6.5)) * 1.1;
+                runner.rotation.y += 2.6 * dt;
+              }
+
+              // Critically damped spring for silky left/right lane transitions
+              if (state.mode === 'playing' || state.mode === 'attract') {
+                const targetX = state.lane * LANE_X;
+                const stiffness = 125;
+                const damping = 22.4;
+                const accel = (targetX - state.runnerX) * stiffness - state.runnerVx * damping;
+                state.runnerVx += accel * dt;
+                state.runnerX += state.runnerVx * dt;
+
+                // Velocity-driven roll & yaw banking
+                const targetRoll = Math.max(-0.28, Math.min(0.28, -state.runnerVx * 0.032));
+                const targetYaw = Math.max(-0.24, Math.min(0.24, -state.runnerVx * 0.025));
+                runner.rotation.z += (targetRoll - runner.rotation.z) * Math.min(1, dt * 14);
+                runner.rotation.y += (targetYaw - runner.rotation.y) * Math.min(1, dt * 14);
+              }
+
+              // Position Runner & Procedural Limb Animation
+              runner.position.set(state.runnerX, state.runnerY, state.runnerZ);
+              const u = runner.userData;
+              const strideRate = sprintingNow ? 18 : 11.5;
+              const swing = Math.sin(state.time * strideRate);
+              if (state.mode === 'playing' || state.mode === 'attract') {
+                u.leftLeg.rotation.x = swing * 0.72;
+                u.rightLeg.rotation.x = -swing * 0.72;
+                u.leftArm.rotation.x = -swing * 0.62;
+                u.rightArm.rotation.x = swing * 0.62;
+                u.head.position.y = 2.02 + Math.abs(swing) * 0.06;
+              }
+
+              // 3. Keep 3 Floating 3D Voxel Hearts Hovering Above Runner (Facing Camera)
+              heartsGroup.visible = (state.mode !== 'wipeout' && state.mode !== 'ended');
+              if (heartsGroup.visible) {
+                const heartBob = Math.sin(state.time * 4.2) * 0.08;
+                heartsGroup.position.set(state.runnerX, state.runnerY + 2.95 + heartBob, state.runnerZ);
+                heartsGroup.quaternion.copy(camera.quaternion);
+
+                for (let i = 0; i < heartSlots.length; i++) {
+                  const slot = heartSlots[i];
+                  slot.popScale += (1.0 - slot.popScale) * Math.min(1, dt * 10);
+                  slot.grp.scale.set(slot.popScale, slot.popScale, slot.popScale);
+                }
+              }
+
+              // 4. Crumble Bridge Tiles Behind Collapse Wave
+              for (let i = 0; i < bridgeTiles.length; i++) {
+                const t = bridgeTiles[i];
+                if (!t.falling && t.baseZ > state.collapseZ) {
+                  t.falling = true;
+                  t.vy = -1.2;
+                }
+                if (t.falling && t.grp.position.y > -35) {
+                  t.vy -= 19.0 * dt;
+                  t.grp.position.y += t.vy * dt;
+                  t.grp.rotation.x += t.rotSpeed * dt;
+                }
+              }
+
+              // 5. Animate Landmarks, Clouds & Particles
+              for (let i = 0; i < animatedLandmarks.length; i++) {
+                const lm = animatedLandmarks[i];
+                if (lm.type === 'spin') {
+                  lm.obj.rotation.y += lm.speed * dt;
+                } else if (lm.type === 'bob') {
+                  lm.obj.position.y = lm.baseY + Math.sin(state.time * lm.speed) * 0.22;
+                }
+              }
+
+              for (let i = 0; i < driftingClouds.length; i++) {
+                const dc = driftingClouds[i];
+                dc.grp.position.x += Math.sin(state.time * 0.25 + i) * dc.speed * dt;
+              }
+
+              for (let i = activeParticles.length - 1; i >= 0; i--) {
+                const p = activeParticles[i];
+                p.life -= dt;
+                if (p.life <= 0) {
+                  particlesGroup.remove(p.mesh);
+                  activeParticles.splice(i, 1);
+                } else {
+                  p.vy -= 18.0 * dt;
+                  p.mesh.position.x += p.vx * dt;
+                  p.mesh.position.y += p.vy * dt;
+                  p.mesh.position.z += p.vz * dt;
+                  p.mesh.rotation.x += 6 * dt;
+                  p.mesh.rotation.y += 5 * dt;
+                  const s = Math.max(0.05, p.life);
+                  p.mesh.scale.set(s, s, s);
+                }
+              }
+
+              // 6. Back-Right 3/4 Camera Tracking + Gentle Lateral Follow + Shake
+              let shakeX = 0;
+              let shakeY = 0;
+              if (state.shakeTime > 0) {
+                state.shakeTime = Math.max(0, state.shakeTime - dt);
+                const amp = state.shakeTime * 0.9;
+                shakeX = (Math.random() - 0.5) * amp;
+                shakeY = (Math.random() - 0.5) * amp;
+              }
+
+              const desiredCamX = state.runnerX * 0.35 + 2.85 + shakeX;
+              const desiredCamY = Math.max(4.8, state.runnerY * 0.3 + 5.7) + shakeY;
+              const desiredCamZ = state.runnerZ + 11.4;
+
+              camera.position.x += (desiredCamX - camera.position.x) * Math.min(1, dt * 8);
+              camera.position.y += (desiredCamY - camera.position.y) * Math.min(1, dt * 8);
+              camera.position.z = desiredCamZ;
+              camera.lookAt(state.runnerX * 0.28, 1.5, state.runnerZ - 14.5);
+
+              if (Math.abs(camera.fov - state.fovTarget) > 0.05) {
+                camera.fov += (state.fovTarget - camera.fov) * Math.min(1, dt * 7);
+                camera.updateProjectionMatrix();
+              }
+
+              // Keep shadow frustum centered on runner
+              sunLight.position.set(state.runnerX + 14, 26, state.runnerZ + 16);
+              sunLight.target.position.set(state.runnerX, 0, state.runnerZ - 12);
+
+              renderer.render(scene, camera);
+            }
+
+            requestAnimationFrame(animate);
+          } catch (err) {
+            console.error('3D Renderer error:', err);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
