@@ -1069,7 +1069,6 @@
           state.animState = 'fall';
           state.runnerVy = 4.6;
           state.shakeTime = 0.5;
-          state.collapseZ = state.runnerZ - 4.0;
           sfx.playHitWrong();
 
           state.pendingTimeout = setTimeout(() => {
@@ -2316,7 +2315,7 @@
               // 4. Crumble Bridge Tiles Behind Collapse Wave
               for (let i = 0; i < bridgeTiles.length; i++) {
                 const t = bridgeTiles[i];
-                if (!t.falling && t.baseZ > state.collapseZ) {
+                if (state.mode !== 'wipeout' && state.mode !== 'ended' && !t.falling && t.baseZ > state.collapseZ) {
                   t.falling = true;
                   t.vy = -1.2;
                 }
