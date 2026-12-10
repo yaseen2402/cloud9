@@ -138,15 +138,15 @@
        ========================================================================= -->
   <div id="playHud" class="is-hidden fixed top-3 inset-x-0 z-25 pointer-events-none flex flex-col items-center px-3">
     <!-- Single Compact Question Bar + Flush 3px Gate-Distance Bar -->
-    <div class="w-full max-w-2xl rounded-2xl bg-slate-950/82 backdrop-blur-md border border-white/15 shadow-2xl overflow-hidden">
+    <div id="questionCard" class="w-full max-w-2xl rounded-2xl bg-white/95 backdrop-blur-md border-2 border-sky-300 shadow-2xl overflow-hidden transition-colors duration-200">
       <div class="px-4 py-3 sm:px-6 sm:py-3.5 text-center">
-        <p id="questionPrompt" class="font-display text-base sm:text-xl md:text-2xl font-bold tracking-tight text-white leading-snug">
+        <p id="questionPrompt" class="font-display text-base sm:text-xl md:text-2xl font-extrabold tracking-tight text-slate-950 leading-snug">
           Loading question...
         </p>
       </div>
       <!-- Flush 3px Gate Proximity Meter -->
-      <div class="w-full h-[3px] bg-white/10">
-        <div id="gateProgressFill" class="h-full bg-gradient-to-r from-[#00AEEF] via-sky-300 to-amber-300 transition-[width] duration-75" style="width: 0%;"></div>
+      <div class="w-full h-[4px] bg-black/20">
+        <div id="gateProgressFill" class="h-full bg-gradient-to-r from-[#00AEEF] via-sky-400 to-amber-400 transition-[width] duration-75" style="width: 0%;"></div>
       </div>
     </div>
   </div>
@@ -802,6 +802,7 @@
         const boothBadge = document.getElementById('boothBadge');
 
         const playHud = document.getElementById('playHud');
+        const questionCard = document.getElementById('questionCard');
         const questionPrompt = document.getElementById('questionPrompt');
         const gateProgressFill = document.getElementById('gateProgressFill');
 
@@ -910,14 +911,31 @@
           }, 920);
         }
 
+        const QUESTION_THEMES = [
+          { card: 'bg-white/95 border-sky-300', text: 'text-slate-950' },
+          { card: 'bg-amber-300/95 border-amber-100', text: 'text-slate-950' },
+          { card: 'bg-emerald-300/95 border-emerald-100', text: 'text-slate-950' },
+          { card: 'bg-rose-500/95 border-rose-200', text: 'text-white' },
+          { card: 'bg-sky-300/95 border-white', text: 'text-slate-950' },
+          { card: 'bg-violet-600/95 border-violet-200', text: 'text-white' }
+        ];
+
+        function applyQuestionTheme(index) {
+          const theme = QUESTION_THEMES[Math.abs(index) % QUESTION_THEMES.length];
+          questionCard.className = `w-full max-w-2xl rounded-2xl backdrop-blur-md border-2 shadow-2xl overflow-hidden transition-colors duration-200 ${theme.card}`;
+          questionPrompt.className = `font-display text-base sm:text-xl md:text-2xl font-extrabold tracking-tight leading-snug ${theme.text}`;
+        }
+
         function syncBannerToCurrentGate() {
           if (state.qIndex < state.questions.length) {
             const q = state.questions[state.qIndex];
             questionPrompt.textContent = q.prompt;
+            applyQuestionTheme(state.qIndex);
             state.zone = getZoneForIndex(state.qIndex);
             state.runSpeed = getBaseZoneSpeed(state.zone);
           } else {
             questionPrompt.textContent = 'FINAL SPRINT — CLAIM THE TROPHY!';
+            applyQuestionTheme(1);
           }
         }
 
@@ -2259,11 +2277,17 @@
                 // Dynamic FOV kick while holding sprint
                 state.fovTarget = (state.isHoldingSprint || state.touchSprintTimer > 0) ? BASE_FOV + 6.5 : BASE_FOV;
               } else if (state.mode === 'wipeout') {
+                const floorY = 0.35;
                 state.runnerY += state.runnerVy * dt;
                 state.runnerVy -= 22.0 * dt;
-                state.runnerZ -= 2.2 * dt;
-                runner.rotation.x += 5.2 * dt;
-                runner.rotation.z += 3.6 * dt;
+                if (state.runnerY <= floorY) {
+                  state.runnerY = floorY;
+                  state.runnerVy = Math.abs(state.runnerVy) > 2.5 ? -state.runnerVy * 0.25 : 0;
+                } else {
+                  state.runnerZ -= 1.8 * dt;
+                }
+                runner.rotation.x = Math.min(Math.PI * 0.48, runner.rotation.x + 5.6 * dt);
+                runner.rotation.z += (0.25 - runner.rotation.z) * Math.min(1, dt * 6);
               } else if (state.mode === 'victory') {
                 state.runnerY = Math.abs(Math.sin(state.time * 6.5)) * 1.1;
                 runner.rotation.y += 2.6 * dt;
