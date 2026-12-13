@@ -7,7 +7,9 @@
 node_modules/
 .vercel/
 
-# IDE & OS files
-.idea/
+# Local demo videos
+videos/
+
+# OS files
 .DS_Store
 Thumbs.db
