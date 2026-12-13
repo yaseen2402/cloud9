@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#00aeef"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Stylized 2-lane skybridge perspective -->
+  <path d="M14 48 L26 24 L38 24 L50 48 Z" fill="#0f172a" fill-opacity="0.75" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 24 L32 48" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Sleek cloud arc over bridge -->
+  <path d="M18 22 C18 15.5 23.5 11.5 29.5 12.5 C32.5 9 39 9.5 41.5 14 C45.5 14.5 48 17.5 48 22" fill="none" stroke="url(#sky)" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

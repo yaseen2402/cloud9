@@ -199,6 +199,806 @@
         "LOL WORLDS"
       ],
       "answerIndex": 0
+    },
+    {
+      "id": "c9_21",
+      "tier": 1,
+      "prompt": "What is Cloud9’s official abbreviation in match broadcasts?",
+      "options": [
+        "C9",
+        "CLN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_22",
+      "tier": 1,
+      "prompt": "Which of these is a staple Cloud9 esports title?",
+      "options": [
+        "LEAGUE OF LEGENDS",
+        "CRICKET 24"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_23",
+      "tier": 1,
+      "prompt": "Cloud9’s jersey palette primarily pairs sky blue with...",
+      "options": [
+        "WHITE",
+        "NEON GREEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_24",
+      "tier": 1,
+      "prompt": "In which city is Cloud9’s North American HQ based?",
+      "options": [
+        "LOS ANGELES",
+        "MIAMI"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_25",
+      "tier": 1,
+      "prompt": "Cloud9 competed for years as a flagship team in which league?",
+      "options": [
+        "LCS",
+        "LPL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_26",
+      "tier": 1,
+      "prompt": "Which shooter does Cloud9 field a VCT Americas roster in?",
+      "options": [
+        "VALORANT",
+        "HALO 2"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_27",
+      "tier": 1,
+      "prompt": "Which number is part of the Cloud9 name and logo?",
+      "options": [
+        "9",
+        "7"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_28",
+      "tier": 1,
+      "prompt": "What kind of organization is Cloud9?",
+      "options": [
+        "ESPORTS ORG",
+        "MUSIC LABEL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_29",
+      "tier": 1,
+      "prompt": "Which weather shape inspires Cloud9’s emblem?",
+      "options": [
+        "CLOUD",
+        "LIGHTNING"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_30",
+      "tier": 1,
+      "prompt": "Which mascot-style nickname do fans use for Cloud9’s squad?",
+      "options": [
+        "BOYS IN BLUE",
+        "RED DRAGONS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_31",
+      "tier": 1,
+      "prompt": "Cloud9’s fan membership program Stratus is named after a...",
+      "options": [
+        "CLOUD TYPE",
+        "STAR SYSTEM"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_32",
+      "tier": 1,
+      "prompt": "In esports slang, leaving the objective to lose a round is called...",
+      "options": [
+        "C9ING",
+        "TSMING"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_33",
+      "tier": 1,
+      "prompt": "Which game brought Cloud9 a 2018 Major championship?",
+      "options": [
+        "CS:GO",
+        "STARCRAFT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_34",
+      "tier": 2,
+      "prompt": "Which C9 ADC was famous for his playful streams and cosplays?",
+      "options": [
+        "SNEAKY",
+        "REKKLES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_35",
+      "tier": 2,
+      "prompt": "Which former C9 mid laner starred on Orianna and LeBlanc?",
+      "options": [
+        "JENSEN",
+        "FAKER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_36",
+      "tier": 2,
+      "prompt": "Which veteran C9 support played for the team in two eras?",
+      "options": [
+        "VULCAN",
+        "KERIA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_37",
+      "tier": 2,
+      "prompt": "Which C9 CS:GO AWPer hit key shots in the Boston Major final?",
+      "options": [
+        "SKADOODLE",
+        "GUARDIAN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_38",
+      "tier": 2,
+      "prompt": "Which C9 CS:GO IGL helped lead the Boston 2018 miracle run?",
+      "options": [
+        "STEWIE2K",
+        "KARRIGAN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_39",
+      "tier": 2,
+      "prompt": "Which team did Cloud9 defeat in the Boston 2018 Major final?",
+      "options": [
+        "FAZE CLAN",
+        "NAVI"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_40",
+      "tier": 2,
+      "prompt": "Which C9 Rocket League star was famous for flip-reset plays?",
+      "options": [
+        "SQUISHY",
+        "KAYDOP"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_41",
+      "tier": 2,
+      "prompt": "In 2018 Rocket League Worlds, C9 beat which dynasty team?",
+      "options": [
+        "DIGNITAS",
+        "VITALITY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_42",
+      "tier": 2,
+      "prompt": "Which C9 Overwatch franchise competed in the Overwatch League?",
+      "options": [
+        "LONDON SPITFIRE",
+        "DALLAS FUEL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_43",
+      "tier": 2,
+      "prompt": "Which inaugural Overwatch League championship did C9’s team win?",
+      "options": [
+        "2018 SEASON",
+        "2022 SEASON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_44",
+      "tier": 2,
+      "prompt": "Which C9 Hearthstone pro won the 2015 BlizzCon title era?",
+      "options": [
+        "KOLENTO",
+        "TRUMP"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_45",
+      "tier": 2,
+      "prompt": "Which C9 LoL jungler famously pioneered Lee Sin plays in early LCS?",
+      "options": [
+        "METEOS",
+        "PEANUT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_46",
+      "tier": 2,
+      "prompt": "Which former C9 captain was known as a shot-calling mid laner?",
+      "options": [
+        "HAI",
+        "PERKZ"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_47",
+      "tier": 3,
+      "prompt": "What was Cloud9’s original LCS qualifier roster name in 2013?",
+      "options": [
+        "QUANTIC GAMING",
+        "TEAM CURSE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_48",
+      "tier": 3,
+      "prompt": "How many maps did the Boston 2018 Major Grand Final go to?",
+      "options": [
+        "3 MAPS",
+        "2 MAPS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_49",
+      "tier": 3,
+      "prompt": "What map decided Cloud9’s Boston 2018 Major victory?",
+      "options": [
+        "INFERNO",
+        "NUKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_50",
+      "tier": 3,
+      "prompt": "Which Korean team did C9 beat 3-0 at 2018 LoL Worlds quarters?",
+      "options": [
+        "AFREECA FREECS",
+        "SKT T1"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_51",
+      "tier": 3,
+      "prompt": "Which C9 top laner played with a famous Singed pick at Worlds?",
+      "options": [
+        "IMPACT",
+        "THESHY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_52",
+      "tier": 3,
+      "prompt": "Which C9 jungler won back-to-back LCS MVP awards in 2020–2021?",
+      "options": [
+        "BLABER",
+        "INSPIRED"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_53",
+      "tier": 3,
+      "prompt": "Which C9 LoL roster went 26-2 in regular + playoffs in Spring 2020?",
+      "options": [
+        "SPRING 2020",
+        "SPRING 2017"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_54",
+      "tier": 3,
+      "prompt": "Before founding C9, Jack Etienne was GM of which NA org?",
+      "options": [
+        "TSM",
+        "G2 ESPORTS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_55",
+      "tier": 3,
+      "prompt": "Which C9 Rocket League trio included Squishy, Torment, and...?",
+      "options": [
+        "GIMMICK",
+        "GARRETTG"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_56",
+      "tier": 3,
+      "prompt": "Which C9 player won the 2018 Rocket League Worlds MVP award?",
+      "options": [
+        "TORMENT",
+        "TURBOPOLSA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_57",
+      "tier": 3,
+      "prompt": "Which C9 CS:GO player scored the iconic 2018 Inferno double OT hold?",
+      "options": [
+        "SKADOODLE",
+        "DEV1CE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_58",
+      "tier": 3,
+      "prompt": "Which C9 VALORANT duelists were known for explosive entry play?",
+      "options": [
+        "OXY & LEAF",
+        "FNS & BOASTER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_59",
+      "tier": 3,
+      "prompt": "In 2018, C9’s CS:GO Boston roster entered the final stage down...",
+      "options": [
+        "0-2 IN SWISS",
+        "3-0 UNBEATEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_60",
+      "tier": 3,
+      "prompt": "Which C9 Smash icon mains Falco in Super Smash Bros. Melee?",
+      "options": [
+        "MANG0",
+        "ARMADA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_61",
+      "tier": 1,
+      "prompt": "Which of these games has Cloud9 competed in globally?",
+      "options": [
+        "ROCKET LEAGUE",
+        "CURLING PRO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_62",
+      "tier": 1,
+      "prompt": "Cloud9’s name comes from the idiom meaning feeling...",
+      "options": [
+        "ON TOP / HAPPY",
+        "RAINY / SAD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_63",
+      "tier": 1,
+      "prompt": "Which color accent represents Cloud9 on event broadcasts?",
+      "options": [
+        "SKY BLUE",
+        "DARK MAROON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_64",
+      "tier": 1,
+      "prompt": "Which fighting game community legend wears Cloud9 blue?",
+      "options": [
+        "MANG0",
+        "NINJA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_65",
+      "tier": 1,
+      "prompt": "Cloud9’s official social handle across platforms is...",
+      "options": [
+        "@CLOUD9",
+        "@C9CLUB"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_66",
+      "tier": 1,
+      "prompt": "Which MOBA league helped launch Cloud9 into fame?",
+      "options": [
+        "LCS",
+        "NBA 2K"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_67",
+      "tier": 1,
+      "prompt": "Cloud9 fields academy and main rosters to develop...",
+      "options": [
+        "PRO TALENT",
+        "BOARD GAMES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_68",
+      "tier": 1,
+      "prompt": "Which valve tactical shooter brought C9 a historic trophy?",
+      "options": [
+        "COUNTER-STRIKE",
+        "PORTAL 2"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_69",
+      "tier": 1,
+      "prompt": "Which Cloud9 hashtag celebrates victories on match days?",
+      "options": [
+        "#C9WIN",
+        "#C9WAIT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_70",
+      "tier": 1,
+      "prompt": "Which Riot tactical FPS features Cloud9 in Americas?",
+      "options": [
+        "VALORANT",
+        "TFT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_71",
+      "tier": 1,
+      "prompt": "Cloud9’s headquarters is located on which US coast?",
+      "options": [
+        "WEST COAST",
+        "EAST COAST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_72",
+      "tier": 1,
+      "prompt": "What animal is NOT part of Cloud9’s primary logo?",
+      "options": [
+        "LION",
+        "NONE (CLOUDS)"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_73",
+      "tier": 1,
+      "prompt": "Cloud9 competes in which auto-battler Riot game?",
+      "options": [
+        "TEAMFIGHT TACTICS",
+        "CHESS960"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_74",
+      "tier": 2,
+      "prompt": "Which C9 LoL support was known as a Thresh & Zyra icon?",
+      "options": [
+        "LEMONNATION",
+        "MATA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_75",
+      "tier": 2,
+      "prompt": "Which C9 top laner won titles with Rumble in early LCS?",
+      "options": [
+        "BALLS",
+        "SOAZ"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_76",
+      "tier": 2,
+      "prompt": "Which C9 CS:GO rifler was famed for sharp aim & lurks?",
+      "options": [
+        "AUTIMATIC",
+        "JW"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_77",
+      "tier": 2,
+      "prompt": "Which C9 CS:GO player later became a major content creator?",
+      "options": [
+        "SHROUD",
+        "OLOFMEISTER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_78",
+      "tier": 2,
+      "prompt": "Which veteran C9 CS:GO rifler was nicknamed n0thing?",
+      "options": [
+        "JORDAN GILBERT",
+        "CHRIS DE JONG"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_79",
+      "tier": 2,
+      "prompt": "Which C9 LoL bot laner won LCS titles after swapping from support?",
+      "options": [
+        "ZVEN",
+        "DOUBLELIFT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_80",
+      "tier": 2,
+      "prompt": "Which C9 LoL top laner joined from Australia in 2021?",
+      "options": [
+        "FUDGE",
+        "BWIPO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_81",
+      "tier": 2,
+      "prompt": "Which European mid laner won Spring 2021 LCS with C9?",
+      "options": [
+        "PERKZ",
+        "CAPS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_82",
+      "tier": 2,
+      "prompt": "Which C9 LoL ADC won Summer 2022 LCS Finals MVP?",
+      "options": [
+        "BERSERKER",
+        "FBI"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_83",
+      "tier": 2,
+      "prompt": "Which C9 White star starred as Duelist in Game Changers?",
+      "options": [
+        "MEL",
+        "ASPAS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_84",
+      "tier": 2,
+      "prompt": "Which tournament series did C9 win in both Spring & Summer 2013–14?",
+      "options": [
+        "LCS",
+        "LEC"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_85",
+      "tier": 2,
+      "prompt": "Which C9 Overwatch squad played out of the London city slot?",
+      "options": [
+        "SPITFIRE",
+        "SHOCK"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_86",
+      "tier": 2,
+      "prompt": "Which C9 coach famously wrote notes in a spiral notebook?",
+      "options": [
+        "LEMONNATION",
+        "KKOMA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_87",
+      "tier": 2,
+      "prompt": "Which C9 Dota 2 era was famous for wild drafts & second places?",
+      "options": [
+        "ETERNALENVY ERA",
+        "OG DYNASTY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_88",
+      "tier": 3,
+      "prompt": "In which arena did C9 win the Boston 2018 CS:GO Major?",
+      "options": [
+        "AGGANIS ARENA",
+        "STAPLES CENTER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_89",
+      "tier": 3,
+      "prompt": "What was the final score on Inferno in Boston 2018 Major final?",
+      "options": [
+        "22-19",
+        "16-5"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_90",
+      "tier": 3,
+      "prompt": "Which organization’s roster did C9 acquire for 2013 LCS?",
+      "options": [
+        "QUANTIC",
+        "DIGNITAS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_91",
+      "tier": 3,
+      "prompt": "How many games did C9’s 2013 Summer LCS run finish 25-3?",
+      "options": [
+        "28 GAMES",
+        "18 GAMES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_92",
+      "tier": 3,
+      "prompt": "Which C9 top laner had a 2018 Worlds play-in run from 2-2?",
+      "options": [
+        "LICORICE",
+        "WUNDER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_93",
+      "tier": 3,
+      "prompt": "Which C9 player famously stole Baron with Ornn auto at Worlds?",
+      "options": [
+        "LICORICE",
+        "METEOS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_94",
+      "tier": 3,
+      "prompt": "Which C9 jungler won the 2020 Spring LCS Championship unbeaten?",
+      "options": [
+        "BLABER",
+        "CONTRACTZ"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_95",
+      "tier": 3,
+      "prompt": "Which year did Cloud9 win the first-ever Overwatch League Finals?",
+      "options": [
+        "2018",
+        "2020"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_96",
+      "tier": 3,
+      "prompt": "Where did Cloud9 win the 2018 Rocket League Worlds trophy?",
+      "options": [
+        "LAS VEGAS",
+        "TOKYO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_97",
+      "tier": 3,
+      "prompt": "Which C9 CS:GO player won the Boston Major with an AWP clutch?",
+      "options": [
+        "SKADOODLE",
+        "ZYNX"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_98",
+      "tier": 3,
+      "prompt": "Which C9 GC roster won the first 2021 VCT Game Changers NA?",
+      "options": [
+        "C9 WHITE",
+        "C9 BLUE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_99",
+      "tier": 3,
+      "prompt": "Which C9 Smash player won EVO Championships in Melee?",
+      "options": [
+        "MANG0",
+        "MEW2KING"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "c9_100",
+      "tier": 3,
+      "prompt": "In 2018 LoL Worlds Semifinals, C9 faced which European team?",
+      "options": [
+        "FNATIC",
+        "G2 ESPORTS"
+      ],
+      "answerIndex": 0
     }
   ],
   "valorant": [
@@ -401,6 +1201,806 @@
         "LOWER"
       ],
       "answerIndex": 0
+    },
+    {
+      "id": "val_21",
+      "tier": 1,
+      "prompt": "Who developed and publishes VALORANT?",
+      "options": [
+        "RIOT GAMES",
+        "VALVE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_22",
+      "tier": 1,
+      "prompt": "How many playable Agent roles exist in VALORANT?",
+      "options": [
+        "4 ROLES",
+        "6 ROLES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_23",
+      "tier": 1,
+      "prompt": "Which side starts each map holding the Spike?",
+      "options": [
+        "ATTACKERS",
+        "DEFENDERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_24",
+      "tier": 1,
+      "prompt": "At what round score do Attack and Defense swap sides?",
+      "options": [
+        "AFTER ROUND 12",
+        "AFTER ROUND 8"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_25",
+      "tier": 1,
+      "prompt": "Which VALORANT Agent throws blinding Flashpoint orbs?",
+      "options": [
+        "PHOENIX",
+        "CYPHER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_26",
+      "tier": 1,
+      "prompt": "Which suppressed rifle has higher fire rate & no tracers?",
+      "options": [
+        "PHANTOM",
+        "OPERATOR"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_27",
+      "tier": 1,
+      "prompt": "How much does a full Heavy Shield cost in the buy menu?",
+      "options": [
+        "1000 CREDS",
+        "2900 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_28",
+      "tier": 1,
+      "prompt": "Which Agent role gathers intel with recon and flashes?",
+      "options": [
+        "INITIATOR",
+        "CONTROLLER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_29",
+      "tier": 1,
+      "prompt": "Which Agent role locks down sites with traps and walls?",
+      "options": [
+        "SENTINEL",
+        "DUELIST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_30",
+      "tier": 1,
+      "prompt": "What currency is spent during the VALORANT buy phase?",
+      "options": [
+        "CREDITS",
+        "GOLD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_31",
+      "tier": 1,
+      "prompt": "What is the maximum credit cap a player can hold?",
+      "options": [
+        "9000 CREDS",
+        "16000 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_32",
+      "tier": 1,
+      "prompt": "Eliminating all 5 enemies in a single round is called an...",
+      "options": [
+        "ACE",
+        "TRIPLE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_33",
+      "tier": 1,
+      "prompt": "What happens if you defuse the Spike halfway?",
+      "options": [
+        "SAVES CHECKPOINT",
+        "RESETS TO ZERO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_34",
+      "tier": 2,
+      "prompt": "How many credits do both the Vandal and Phantom cost?",
+      "options": [
+        "2900 CREDS",
+        "3200 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_35",
+      "tier": 2,
+      "prompt": "How many credits does the Operator sniper rifle cost?",
+      "options": [
+        "4700 CREDS",
+        "3900 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_36",
+      "tier": 2,
+      "prompt": "Which map features destructible doors and a closed Market?",
+      "options": [
+        "ASCENT",
+        "BREEZE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_37",
+      "tier": 2,
+      "prompt": "Which map features zip-lines across mid and tall vertical lanes?",
+      "options": [
+        "ICEBOX",
+        "HAVEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_38",
+      "tier": 2,
+      "prompt": "Which Agent deploys a Spycam and Trapwires?",
+      "options": [
+        "CYPHER",
+        "BRIMSTONE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_39",
+      "tier": 2,
+      "prompt": "Which Controller can drop smokes across the whole map as stars?",
+      "options": [
+        "ASTRA",
+        "REYNA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_40",
+      "tier": 2,
+      "prompt": "Which Agent has an ultimate called Orbital Strike?",
+      "options": [
+        "BRIMSTONE",
+        "JETT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_41",
+      "tier": 2,
+      "prompt": "Which map was the first to feature a rotating door mechanism?",
+      "options": [
+        "LOTUS",
+        "SPLIT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_42",
+      "tier": 2,
+      "prompt": "How many rounds in a row must a team win to end standard OT?",
+      "options": [
+        "2 ROUNDS",
+        "4 ROUNDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_43",
+      "tier": 2,
+      "prompt": "Which Agent uses a Recon Bolt and Owl Drone?",
+      "options": [
+        "SOVA",
+        "CHAMBER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_44",
+      "tier": 2,
+      "prompt": "Which Duelist heals or dismisses off orb drops after kills?",
+      "options": [
+        "REYNA",
+        "BREACH"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_45",
+      "tier": 2,
+      "prompt": "Which shotgun costs 1850 credits and fires semi-auto?",
+      "options": [
+        "JUDGE",
+        "BUCKY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_46",
+      "tier": 2,
+      "prompt": "Which sidearm features a 3-round burst alternate fire?",
+      "options": [
+        "CLASSIC",
+        "GHOST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_47",
+      "tier": 3,
+      "prompt": "In what year did VALORANT officially launch worldwide?",
+      "options": [
+        "2020",
+        "2018"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_48",
+      "tier": 3,
+      "prompt": "How much damage does a Vandal headshot deal at 40 meters?",
+      "options": [
+        "160 DMG",
+        "124 DMG"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_49",
+      "tier": 3,
+      "prompt": "How much damage does a Phantom headshot deal at 40 meters?",
+      "options": [
+        "124 DMG",
+        "160 DMG"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_50",
+      "tier": 3,
+      "prompt": "How many ultimate points does Sage’s Resurrection cost?",
+      "options": [
+        "8 ORBS",
+        "6 ORBS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_51",
+      "tier": 3,
+      "prompt": "How many seconds does planting the Spike take?",
+      "options": [
+        "4 SECS",
+        "7 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_52",
+      "tier": 3,
+      "prompt": "How many credits does the Sheriff sidearm cost?",
+      "options": [
+        "800 CREDS",
+        "500 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_53",
+      "tier": 3,
+      "prompt": "Which region hosts Cloud9’s partnered VCT league?",
+      "options": [
+        "VCT AMERICAS",
+        "VCT PACIFIC"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_54",
+      "tier": 3,
+      "prompt": "How much bonus credit does each team member earn per plant?",
+      "options": [
+        "300 CREDS",
+        "800 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_55",
+      "tier": 3,
+      "prompt": "How many total HP + Heavy Shield points can a player have?",
+      "options": [
+        "150 EHP",
+        "125 EHP"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_56",
+      "tier": 3,
+      "prompt": "Which Initiator uses a Trailblazer wolf and Guiding Light hawk?",
+      "options": [
+        "SKYE",
+        "FADE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_57",
+      "tier": 3,
+      "prompt": "Which Controller can place a Toxic Screen wall using fuel?",
+      "options": [
+        "VIPER",
+        "OMEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_58",
+      "tier": 3,
+      "prompt": "Which map features a rope shaft inside Mid Vent?",
+      "options": [
+        "SPLIT",
+        "PEARL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_59",
+      "tier": 3,
+      "prompt": "Which pistol is silenced and costs 500 credits?",
+      "options": [
+        "GHOST",
+        "FRENZY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_60",
+      "tier": 3,
+      "prompt": "Which weapon category includes the Bulldog and Guardian?",
+      "options": [
+        "RIFLES",
+        "SMGS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_61",
+      "tier": 1,
+      "prompt": "What is the main objective for Defenders before plant?",
+      "options": [
+        "STOP THE PLANT",
+        "PLANT SPIKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_62",
+      "tier": 1,
+      "prompt": "What is the main objective for Defenders after plant?",
+      "options": [
+        "DEFUSE SPIKE",
+        "HIDE IN SPAWN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_63",
+      "tier": 1,
+      "prompt": "Which VALORANT mode lets you respawn instantly to warm up?",
+      "options": [
+        "DEATHMATCH",
+        "COMPETITIVE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_64",
+      "tier": 1,
+      "prompt": "Which side-arm is best known for 1-tap headshots in eco rounds?",
+      "options": [
+        "SHERIFF",
+        "CLASSIC"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_65",
+      "tier": 1,
+      "prompt": "Which weapon type fires very quickly at close range?",
+      "options": [
+        "SMG",
+        "SNIPER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_66",
+      "tier": 1,
+      "prompt": "Walking with Shift held down makes your footsteps...",
+      "options": [
+        "SILENT",
+        "LOUDER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_67",
+      "tier": 1,
+      "prompt": "Which key binds the default Spike plant/defuse action?",
+      "options": [
+        "4 KEY",
+        "Q KEY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_68",
+      "tier": 1,
+      "prompt": "What visual cue shows your ultimate ability is ready?",
+      "options": [
+        "GLOWING BAR",
+        "EMPTY SLOT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_69",
+      "tier": 1,
+      "prompt": "Which Agent role usually enters a site first for space?",
+      "options": [
+        "DUELIST",
+        "SENTINEL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_70",
+      "tier": 1,
+      "prompt": "What kind of armor costs 400 credits?",
+      "options": [
+        "LIGHT SHIELD",
+        "HEAVY SHIELD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_71",
+      "tier": 1,
+      "prompt": "Which rifle is quieter when spraying through smokes?",
+      "options": [
+        "PHANTOM",
+        "VANDAL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_72",
+      "tier": 1,
+      "prompt": "Which button opens the Buy Menu during pre-round?",
+      "options": [
+        "B KEY",
+        "R KEY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_73",
+      "tier": 1,
+      "prompt": "Can you collect Ultimate Orbs placed in map lanes?",
+      "options": [
+        "YES",
+        "NO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_74",
+      "tier": 2,
+      "prompt": "Which Agent creates a wind dash called Tailwind?",
+      "options": [
+        "JETT",
+        "NEON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_75",
+      "tier": 2,
+      "prompt": "Which Agent throws a satchel pack to launch into air?",
+      "options": [
+        "RAZE",
+        "SOVA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_76",
+      "tier": 2,
+      "prompt": "Which Agent deploys a teleport beacon called Rendezvous?",
+      "options": [
+        "CHAMBER",
+        "OMEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_77",
+      "tier": 2,
+      "prompt": "Which Agent can cast Shrouded Step to blink short distances?",
+      "options": [
+        "OMEN",
+        "KAY/O"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_78",
+      "tier": 2,
+      "prompt": "Which Initiator can suppress enemy abilities with a knife?",
+      "options": [
+        "KAY/O",
+        "GEKKO"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_79",
+      "tier": 2,
+      "prompt": "Which Agent sends Wingman to plant or defuse the Spike?",
+      "options": [
+        "GEKKO",
+        "FADE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_80",
+      "tier": 2,
+      "prompt": "Which Duelist sprints fast and slides during High Gear?",
+      "options": [
+        "NEON",
+        "YORU"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_81",
+      "tier": 2,
+      "prompt": "Which Agent throws a dimensional decoy clone?",
+      "options": [
+        "YORU",
+        "BREACH"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_82",
+      "tier": 2,
+      "prompt": "Which Initiator sends Fault Line concussions through walls?",
+      "options": [
+        "BREACH",
+        "CYPHER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_83",
+      "tier": 2,
+      "prompt": "Which map features a wide open sandy desert theme?",
+      "options": [
+        "BREEZE",
+        "ASCENT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_84",
+      "tier": 2,
+      "prompt": "Which map is set in a sunken underwater city?",
+      "options": [
+        "PEARL",
+        "BIND"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_85",
+      "tier": 2,
+      "prompt": "Which map features a zip-line across a canyon with two Attack sides?",
+      "options": [
+        "FRACTURE",
+        "HAVEN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_86",
+      "tier": 2,
+      "prompt": "Which rifle fires a 3-round burst when aiming down sights?",
+      "options": [
+        "BULLDOG",
+        "GUARDIAN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_87",
+      "tier": 2,
+      "prompt": "Which sniper rifle is lighter and cheaper than the Operator?",
+      "options": [
+        "MARSHAL",
+        "ODIN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_88",
+      "tier": 3,
+      "prompt": "How many credits does the Spectre SMG cost?",
+      "options": [
+        "1600 CREDS",
+        "950 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_89",
+      "tier": 3,
+      "prompt": "How many credits does the Guardian semi-auto rifle cost?",
+      "options": [
+        "2250 CREDS",
+        "2900 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_90",
+      "tier": 3,
+      "prompt": "How many credits does the Marshal sniper rifle cost?",
+      "options": [
+        "950 CREDS",
+        "1600 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_91",
+      "tier": 3,
+      "prompt": "How many credits does the Odin heavy machine gun cost?",
+      "options": [
+        "3200 CREDS",
+        "2400 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_92",
+      "tier": 3,
+      "prompt": "What is the maximum number of rounds in a Vandal magazine?",
+      "options": [
+        "25 BULLETS",
+        "30 BULLETS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_93",
+      "tier": 3,
+      "prompt": "What is the maximum number of rounds in a Phantom magazine?",
+      "options": [
+        "30 BULLETS",
+        "25 BULLETS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_94",
+      "tier": 3,
+      "prompt": "What is the minimum kill credit bonus per elimination?",
+      "options": [
+        "200 CREDS",
+        "500 CREDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_95",
+      "tier": 3,
+      "prompt": "How many seconds does the buy phase last in normal rounds?",
+      "options": [
+        "30 SECS",
+        "60 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_96",
+      "tier": 3,
+      "prompt": "How long is a standard VALORANT Attack or Defense round clock?",
+      "options": [
+        "1:40",
+        "2:30"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_97",
+      "tier": 3,
+      "prompt": "How many ultimate points does Jett’s Blade Storm cost?",
+      "options": [
+        "8 ORBS",
+        "6 ORBS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_98",
+      "tier": 3,
+      "prompt": "Which tournament crowns the annual VALORANT World Champion?",
+      "options": [
+        "VCT CHAMPIONS",
+        "VCT CHALLENGERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_99",
+      "tier": 3,
+      "prompt": "How many maps are played in a VCT Grand Final series?",
+      "options": [
+        "BEST OF 5",
+        "BEST OF 3"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "val_100",
+      "tier": 3,
+      "prompt": "Which region hosted the very first VCT Champions in 2021?",
+      "options": [
+        "BERLIN (EMEA)",
+        "SEOUL (KR)"
+      ],
+      "answerIndex": 0
     }
   ],
   "league": [
@@ -601,6 +2201,806 @@
       "options": [
         "HIGHER",
         "LOWER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_21",
+      "tier": 1,
+      "prompt": "How many players are on a standard League team?",
+      "options": [
+        "5 PLAYERS",
+        "6 PLAYERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_22",
+      "tier": 1,
+      "prompt": "Who developed and publishes League of Legends?",
+      "options": [
+        "RIOT GAMES",
+        "BLIZZARD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_23",
+      "tier": 1,
+      "prompt": "What is the name of the main 5v5 map in League?",
+      "options": [
+        "SUMMONER’S RIFT",
+        "DUST II"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_24",
+      "tier": 1,
+      "prompt": "Which jungle buff applies burn and slow on attacks?",
+      "options": [
+        "RED BUFF",
+        "BLUE BUFF"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_25",
+      "tier": 1,
+      "prompt": "How many Summoner Spells can a player bring into a match?",
+      "options": [
+        "2 SPELLS",
+        "4 SPELLS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_26",
+      "tier": 1,
+      "prompt": "Which lane sits in the center of Summoner’s Rift?",
+      "options": [
+        "MID LANE",
+        "BOT LANE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_27",
+      "tier": 1,
+      "prompt": "Which role usually focuses on tanky or bruiser 1v1 lanes?",
+      "options": [
+        "TOP LANE",
+        "ADC"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_28",
+      "tier": 1,
+      "prompt": "Which structure blocks access to the Nexus directly?",
+      "options": [
+        "NEXUS TURRETS",
+        "RIFT SCUTTLER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_29",
+      "tier": 1,
+      "prompt": "Destroying an enemy Inhibitor spawns stronger allied...",
+      "options": [
+        "SUPER MINIONS",
+        "ELDER DRAKES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_30",
+      "tier": 1,
+      "prompt": "Which resource is spent to buy items in the shop?",
+      "options": [
+        "GOLD",
+        "CREDITS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_31",
+      "tier": 1,
+      "prompt": "Which ward type stays invisible to the enemy team?",
+      "options": [
+        "STEALTH WARD",
+        "CONTROL WARD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_32",
+      "tier": 1,
+      "prompt": "What does CS stand for in League of Legends?",
+      "options": [
+        "CREEP SCORE",
+        "COMBAT SPEED"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_33",
+      "tier": 1,
+      "prompt": "Killing all 5 enemy Champions quickly is called a...",
+      "options": [
+        "PENTAKILL",
+        "ACE CHECK"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_34",
+      "tier": 2,
+      "prompt": "How many abilities (incl. ultimate) do most Champions have?",
+      "options": [
+        "4 ABILITIES",
+        "2 ABILITIES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_35",
+      "tier": 2,
+      "prompt": "Which Dragon buff grants bonus move speed out of combat?",
+      "options": [
+        "CLOUD DRAKE",
+        "INFERNAL DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_36",
+      "tier": 2,
+      "prompt": "Which Dragon buff increases Attack Damage and Ability Power?",
+      "options": [
+        "INFERNAL DRAKE",
+        "OCEAN DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_37",
+      "tier": 2,
+      "prompt": "Which Dragon buff grants periodic health regeneration?",
+      "options": [
+        "OCEAN DRAKE",
+        "HEXTECH DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_38",
+      "tier": 2,
+      "prompt": "Which item grants a stasis golden freeze effect?",
+      "options": [
+        "ZHONYA’S",
+        "INFINITY EDGE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_39",
+      "tier": 2,
+      "prompt": "Which Champion’s ultimate is named Final Spark?",
+      "options": [
+        "LUX",
+        "GAREN"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_40",
+      "tier": 2,
+      "prompt": "Which Summoner Spell removes disables and crowd control?",
+      "options": [
+        "CLEANSE",
+        "IGNITE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_41",
+      "tier": 2,
+      "prompt": "Which Summoner Spell lets you channel to an allied tower?",
+      "options": [
+        "TELEPORT",
+        "EXHAUST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_42",
+      "tier": 2,
+      "prompt": "At what level do most Champions unlock their ultimate?",
+      "options": [
+        "LEVEL 6",
+        "LEVEL 10"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_43",
+      "tier": 2,
+      "prompt": "Which neutral buff empowers nearby allied minions to push?",
+      "options": [
+        "BARON BUFF",
+        "SCUTTLE SHRINE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_44",
+      "tier": 2,
+      "prompt": "Which global objective executes low-HP enemies when slain?",
+      "options": [
+        "ELDER DRAGON",
+        "VOIDGRUBS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_45",
+      "tier": 2,
+      "prompt": "How many Turrets protect each outer lane before the Inhibitor?",
+      "options": [
+        "3 TURRETS",
+        "5 TURRETS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_46",
+      "tier": 2,
+      "prompt": "What is the maximum number of items in a normal inventory?",
+      "options": [
+        "6 ITEMS",
+        "8 ITEMS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_47",
+      "tier": 3,
+      "prompt": "In what year was League of Legends officially released?",
+      "options": [
+        "2009",
+        "2014"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_48",
+      "tier": 3,
+      "prompt": "At what timestamp does Baron Nashor spawn on the map?",
+      "options": [
+        "20:00",
+        "10:00"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_49",
+      "tier": 3,
+      "prompt": "How many seconds is the base cooldown of Flash?",
+      "options": [
+        "300 SECS",
+        "120 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_50",
+      "tier": 3,
+      "prompt": "What does an Inhibitor take to respawn after destruction?",
+      "options": [
+        "5 MINUTES",
+        "2 MINUTES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_51",
+      "tier": 3,
+      "prompt": "How long does the standard Baron Nashor buff last?",
+      "options": [
+        "3 MINUTES",
+        "6 MINUTES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_52",
+      "tier": 3,
+      "prompt": "How many Control Wards can a single player place at once?",
+      "options": [
+        "1 WARD",
+        "3 WARDS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_53",
+      "tier": 3,
+      "prompt": "Which international LoL event crowns the annual world champ?",
+      "options": [
+        "WORLDS",
+        "MASTERS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_54",
+      "tier": 3,
+      "prompt": "Which mid-season international tournament sits before Worlds?",
+      "options": [
+        "MSI",
+        "RIFT RIVALS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_55",
+      "tier": 3,
+      "prompt": "How many bans does each team get in a standard pro draft?",
+      "options": [
+        "5 BANS",
+        "3 BANS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_56",
+      "tier": 3,
+      "prompt": "What is the gold bounty for securing First Blood?",
+      "options": [
+        "400 GOLD",
+        "150 GOLD"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_57",
+      "tier": 3,
+      "prompt": "At what minute do Turret Plates fall off outer towers?",
+      "options": [
+        "14:00",
+        "20:00"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_58",
+      "tier": 3,
+      "prompt": "Which League Champion fires a global Trueshot Barrage?",
+      "options": [
+        "EZREAL",
+        "BRAUM"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_59",
+      "tier": 3,
+      "prompt": "Which Summoner Spell deals true damage over time & cuts healing?",
+      "options": [
+        "IGNITE",
+        "HEAL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_60",
+      "tier": 3,
+      "prompt": "How many Yes votes pass a standard surrender vote?",
+      "options": [
+        "4 OF 5",
+        "2 OF 5"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_61",
+      "tier": 1,
+      "prompt": "Which team area heals you and lets you shop?",
+      "options": [
+        "FOUNTAIN",
+        "RIVER PIT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_62",
+      "tier": 1,
+      "prompt": "Which role focuses on vision control and protecting carries?",
+      "options": [
+        "SUPPORT",
+        "TOP LANE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_63",
+      "tier": 1,
+      "prompt": "What kind of damage do mages primarily deal?",
+      "options": [
+        "ABILITY POWER",
+        "CRIT ONLY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_64",
+      "tier": 1,
+      "prompt": "What kind of damage do marksmen (ADCs) primarily deal?",
+      "options": [
+        "ATTACK DAMAGE",
+        "TRUE ONLY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_65",
+      "tier": 1,
+      "prompt": "Which key by default fires a Champion’s ultimate ability?",
+      "options": [
+        "R KEY",
+        "B KEY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_66",
+      "tier": 1,
+      "prompt": "Which key by default starts the Recall channel back to base?",
+      "options": [
+        "B KEY",
+        "F KEY"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_67",
+      "tier": 1,
+      "prompt": "Which objective spawns in the bottom-side river pit?",
+      "options": [
+        "DRAGON",
+        "BARON"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_68",
+      "tier": 1,
+      "prompt": "What type of units walk down lanes every wave?",
+      "options": [
+        "MINIONS",
+        "DRAGONS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_69",
+      "tier": 1,
+      "prompt": "Getting the finishing blow on a minion is called...",
+      "options": [
+        "LAST HITTING",
+        "ROAMING"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_70",
+      "tier": 1,
+      "prompt": "Which game mode puts all 10 Champions in a single lane?",
+      "options": [
+        "ARAM",
+        "NEXUS BLITZ"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_71",
+      "tier": 1,
+      "prompt": "What color health bar do enemy minions display?",
+      "options": [
+        "RED",
+        "BLUE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_72",
+      "tier": 1,
+      "prompt": "Can a Champion move through Fog of War safely without wards?",
+      "options": [
+        "IT IS RISKY",
+        "ALWAYS SAFE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_73",
+      "tier": 1,
+      "prompt": "Which neutral crab grants a speed shrine in the river?",
+      "options": [
+        "SCUTTLE CRAB",
+        "KRUGS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_74",
+      "tier": 2,
+      "prompt": "Which Dragon buff grants bonus Armor and Magic Resist?",
+      "options": [
+        "MOUNTAIN DRAKE",
+        "CLOUD DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_75",
+      "tier": 2,
+      "prompt": "Which Dragon buff grants bonus Attack Speed & Ability Haste?",
+      "options": [
+        "HEXTECH DRAKE",
+        "OCEAN DRAKE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_76",
+      "tier": 2,
+      "prompt": "Which Summoner Spell shields you and gives movement speed?",
+      "options": [
+        "HEAL",
+        "EXHAUST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_77",
+      "tier": 2,
+      "prompt": "Which Summoner Spell slows an enemy and lowers their damage?",
+      "options": [
+        "EXHAUST",
+        "GHOST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_78",
+      "tier": 2,
+      "prompt": "Which Summoner Spell lets you pass through units while moving fast?",
+      "options": [
+        "GHOST",
+        "FLASH"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_79",
+      "tier": 2,
+      "prompt": "Which Champion’s ultimate is Demacian Justice?",
+      "options": [
+        "GAREN",
+        "ASHE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_80",
+      "tier": 2,
+      "prompt": "Which ADC fires a global Enchanted Crystal Arrow?",
+      "options": [
+        "ASHE",
+        "VAYNE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_81",
+      "tier": 2,
+      "prompt": "Which Champion carries a lantern and throws Death Sentence?",
+      "options": [
+        "THRESH",
+        "LEONA"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_82",
+      "tier": 2,
+      "prompt": "Which mid laner builds Wind Wall to block projectiles?",
+      "options": [
+        "YASUO",
+        "ZED"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_83",
+      "tier": 2,
+      "prompt": "Which assassin leaves behind shadow clones with Death Mark?",
+      "options": [
+        "ZED",
+        "AHRI"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_84",
+      "tier": 2,
+      "prompt": "Which item boosts total Ability Power by a percentage?",
+      "options": [
+        "RABADON’S CAP",
+        "GUARDIAN ANGEL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_85",
+      "tier": 2,
+      "prompt": "Which item revives a Champion after a brief delay on death?",
+      "options": [
+        "GUARDIAN ANGEL",
+        "BLOODTHIRSTER"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_86",
+      "tier": 2,
+      "prompt": "What is the maximum number of Dragon Souls a team can hold?",
+      "options": [
+        "1 SOUL",
+        "3 SOULS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_87",
+      "tier": 2,
+      "prompt": "Which jungle camp splits into smaller rocky monsters?",
+      "options": [
+        "KRUGS",
+        "GROMP"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_88",
+      "tier": 3,
+      "prompt": "How many seconds does a standard Teleport channel take?",
+      "options": [
+        "4 SECS",
+        "8 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_89",
+      "tier": 3,
+      "prompt": "How many seconds does an unassisted Recall channel take?",
+      "options": [
+        "8 SECS",
+        "4 SECS"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_90",
+      "tier": 3,
+      "prompt": "At what timestamp does the first Elemental Drake spawn?",
+      "options": [
+        "5:00",
+        "10:00"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_91",
+      "tier": 3,
+      "prompt": "How many minutes does Elemental Drake take to respawn?",
+      "options": [
+        "5 MINUTES",
+        "2 MINUTES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_92",
+      "tier": 3,
+      "prompt": "How many minutes does Baron Nashor take to respawn?",
+      "options": [
+        "6 MINUTES",
+        "3 MINUTES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_93",
+      "tier": 3,
+      "prompt": "At what minute do outer lane minions first spawn from Nexus?",
+      "options": [
+        "1:05",
+        "2:30"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_94",
+      "tier": 3,
+      "prompt": "Which damage type ignores both Armor and Magic Resist?",
+      "options": [
+        "TRUE DAMAGE",
+        "PHYSICAL"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_95",
+      "tier": 3,
+      "prompt": "Is permanent Elemental Drake buff lost when you die?",
+      "options": [
+        "NO, YOU KEEP IT",
+        "YES, IT IS LOST"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_96",
+      "tier": 3,
+      "prompt": "Does Baron Nashor buff stay on a Champion if they die?",
+      "options": [
+        "NO, IT IS LOST",
+        "YES, PERMANENT"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_97",
+      "tier": 3,
+      "prompt": "How many plates protect each outer turret early in the game?",
+      "options": [
+        "5 PLATES",
+        "3 PLATES"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_98",
+      "tier": 3,
+      "prompt": "Which international LoL format crowns Worlds Champion in finals?",
+      "options": [
+        "BEST OF 5",
+        "BEST OF 3"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_99",
+      "tier": 3,
+      "prompt": "Which Korean league is widely known as LCK?",
+      "options": [
+        "LEAGUE KOREA",
+        "LEAGUE EUROPE"
+      ],
+      "answerIndex": 0
+    },
+    {
+      "id": "lol_100",
+      "tier": 3,
+      "prompt": "Which European tier-1 LoL league is known as LEC?",
+      "options": [
+        "EMEA CHAMP.",
+        "CHINA PRO"
       ],
       "answerIndex": 0
     }
